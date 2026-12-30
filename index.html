@@ -1324,7 +1324,7 @@
           </div>
         </div>
         <div class="home-note">操作は左右ボタン（またはドラッグ・スマホの傾き）だけ。アクセルはオートONが初期設定だよ。実況と解説の2人がずっと喋って盛り上げるよ（音声と字幕は別々にON/OFFできるよ）。</div>
-        <span class="version-badge">版：2026.12.30-4（接続診断つき）</span>
+        <span class="version-badge">版：2026.12.30-5（接続診断つき）</span>
       </div>
 
       <!-- ===== page 1 : car ===== -->
@@ -1575,7 +1575,7 @@
           </div>
 <div class="setting span2 online-setting">
             <div class="lbl">友達とリアルタイム対戦（最大6人・常時サーバー）</div>
-            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-4（接続診断つき）</div>
+            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-5（接続診断つき）</div>
             <div class="info-line">対戦は常時起動している部屋サーバー経由だよ。誰かのスマホをサーバーにする必要はなく、時間の指定もないから、いつでも部屋を作って友達を呼べるよ。認証はないので、部屋コードを知っている人は入れるよ。コードは公開せず、友達にだけ教えてね。栄ドロケイも同じ部屋で対戦できるよ（部屋に入った状態で、トップの「名古屋・栄ドロケイ」→「警察で追う／泥棒で逃げる」をホストが押すと全員で開始）。</div>
             <label class="lbl" for="roomCode" style="display:block;margin-top:10px">部屋コード</label>
             <div class="grid2">
@@ -1755,8 +1755,30 @@ try {
   var rname0 = dbg0 ? String(probeGl.getParameter(dbg0.UNMASKED_RENDERER_WEBGL)) : "";
   isSoftwareRenderer = /swiftshader|llvmpipe|software/i.test(rname0);
 } catch (e) { isSoftwareRenderer = false; }
-var renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareRenderer });
-renderer.setPixelRatio(isSoftwareRenderer ? 0.4 : Math.min(window.devicePixelRatio || 1, 1.75));
+var renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareRenderer, powerPreference: "high-performance" });
+var pixelCap = Math.min(window.devicePixelRatio || 1, 1.75);
+renderer.setPixelRatio(isSoftwareRenderer ? 0.4 : pixelCap);
+/* adaptive resolution: if frames run slow, step the pixel ratio down
+   (and back up when there is headroom) so play stays smooth */
+var pixelSteps = [pixelCap, 1.4, 1.15, 1.0, 0.85].filter(function (v, i, a) {
+  return v <= pixelCap + 0.001 && a.indexOf(v) === i;
+});
+var pixelStepIdx = 0, frameMsEma = 16, adaptLastAt = 0, adaptGoodRuns = 0;
+function adaptQuality(rawMs) {
+  if (isSoftwareRenderer || rawMs <= 0 || rawMs > 200) return;
+  frameMsEma = frameMsEma * 0.92 + rawMs * 0.08;
+  var now = performance.now();
+  if (now - adaptLastAt < 2500) return;
+  adaptLastAt = now;
+  if (frameMsEma > 24 && pixelStepIdx < pixelSteps.length - 1) {
+    pixelStepIdx++; adaptGoodRuns = 0;
+  } else if (frameMsEma < 13.5 && pixelStepIdx > 0) {
+    if (++adaptGoodRuns < 2) return;
+    pixelStepIdx--; adaptGoodRuns = 0;
+  } else return;
+  renderer.setPixelRatio(pixelSteps[pixelStepIdx]);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
 renderer.shadowMap.autoUpdate = false;
 
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1884,6 +1906,33 @@ function makeSkyTexture(key, weather) {
         g.fillRect(Math.random() * w, sy2, Math.random() < 0.12 ? 2 : 1.2, 1.2);
       }
     }
+    /* bright sun/moon disc inside the glow (clear skies only) */
+    if (weather.grey < 0.45) {
+      var disc = g.createRadialGradient(sx, sy, 1, sx, sy, 26);
+      disc.addColorStop(0, "rgba(255,252,244," +
+        (0.98 * (1 - weather.grey * 1.6)).toFixed(2) + ")");
+      disc.addColorStop(0.55, "rgba(" + glowCol + ",.85)");
+      disc.addColorStop(1, "rgba(" + glowCol + ",0)");
+      g.fillStyle = disc;
+      g.beginPath(); g.arc(sx, sy, 26, 0, 7); g.fill();
+    }
+    /* thin high cloud streaks, lit from the sun side */
+    if (weather.grey < 0.6) {
+      for (var wi = 0; wi < 26; wi++) {
+        var wy = h * (0.06 + Math.random() * 0.4), wx = Math.random() * w;
+        var wl = rand(90, 340), wh = rand(3, 9);
+        var wg = g.createLinearGradient(wx - wl, 0, wx + wl, 0);
+        var wa = (0.05 + Math.random() * 0.1) * (1 - key.darkness * 0.7);
+        wg.addColorStop(0, "rgba(255,255,255,0)");
+        wg.addColorStop(0.5, "rgba(255,244,230," + wa.toFixed(3) + ")");
+        wg.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = wg;
+        g.beginPath(); g.ellipse(wx, wy, wl, wh, 0, 0, 7); g.fill();
+        /* wrap so the equirect seam stays invisible */
+        g.beginPath(); g.ellipse(wx - w, wy, wl, wh, 0, 0, 7); g.fill();
+        g.beginPath(); g.ellipse(wx + w, wy, wl, wh, 0, 0, 7); g.fill();
+      }
+    }
     if (weather.grey > 0.25) { /* cloud bands */
       for (var ci = 0; ci < 46; ci++) {
         var cy = Math.random() * h * 0.5;
@@ -1893,6 +1942,12 @@ function makeSkyTexture(key, weather) {
         g.ellipse(Math.random() * w, cy, rand(70, 230), rand(9, 30), 0, 0, 7);
         g.fill();
       }
+    }
+    /* dither: breaks up gradient banding on phone screens */
+    for (var di = 0; di < 2600; di++) {
+      g.fillStyle = Math.random() < 0.5
+        ? "rgba(255,255,255,.028)" : "rgba(0,0,0,.028)";
+      g.fillRect(Math.random() * w, Math.random() * h * 0.58, 2, 2);
     }
   });
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1925,9 +1980,9 @@ function applyEnvToMaterials(root) {
       else if (kind === "sign") mat.emissiveIntensity = 0.08 + envState.darkness * 0.38;
       else if (kind === "road") {
         var ug = isUnderground();
-        mat.roughness = ug ? 0.92 : envState.snow ? 0.96 : envState.wet ? 0.42 : 1;
-        mat.envMapIntensity = ug ? 0.35 : envState.wet ? 1.7 : 0.9;
-        if (mat.color) mat.color.set(ug ? 0xd8dde2 : envState.snow ? 0xb9c4cc : envState.wet ? 0x8d939c : 0xffffff);
+        mat.roughness = ug ? 0.92 : envState.snow ? 0.96 : envState.wet ? 0.3 : 1;
+        mat.envMapIntensity = ug ? 0.35 : envState.wet ? 2.1 : 0.9;
+        if (mat.color) mat.color.set(ug ? 0xd8dde2 : envState.snow ? 0xb9c4cc : envState.wet ? 0x767d87 : 0xffffff);
       } else if ((kind === "terrain" || kind === "snowTint") && base && mat.color) {
         mat.color.copy(base).lerp(new THREE.Color(0xeef2f5), envState.snow * (kind === "terrain" ? 0.82 : 0.5));
       } else if (kind === "water" && base && mat.color) {
@@ -2010,7 +2065,7 @@ function applyEnvironment() {
   }
   if (cloudGroupRef) {
     cloudGroupRef.children.forEach(function (sp) {
-      sp.material.opacity = (w.grey > 0.25 ? 0.42 : 0.24) * (1 - key.darkness * 0.55);
+      sp.material.opacity = (w.grey > 0.25 ? 0.95 : 0.72) * (1 - key.darkness * 0.55);
       sp.material.color.set(w.snow ? 0xe8edf2 : w.grey > 0.25 ? 0x6d7684 : 0xd9a58e)
         .lerp(new THREE.Color(0x2c3648), key.darkness * 0.65);
     });
@@ -2042,7 +2097,8 @@ sunLight.shadow.mapSize.set(isSoftwareRenderer ? 512 : 2048, isSoftwareRenderer 
 sunLight.shadow.camera.left = -75; sunLight.shadow.camera.right = 75;
 sunLight.shadow.camera.top = 75; sunLight.shadow.camera.bottom = -75;
 sunLight.shadow.camera.near = 10; sunLight.shadow.camera.far = 420;
-sunLight.shadow.bias = -0.0006;
+sunLight.shadow.bias = -0.00025;
+sunLight.shadow.normalBias = 0.035;
 scene.add(sunLight); scene.add(sunLight.target);
 hemiLight = new THREE.HemisphereLight(0x8fa8cc, 0x4a4038, 0.9);
 scene.add(hemiLight);
@@ -4605,11 +4661,11 @@ function loftAlong(parent, s0, s1, step, section, mat, uRep, vScale) {
 }
 
 var MAT = {
-  concrete: new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.92, metalness: 0.02 }),
+  concrete: new THREE.MeshStandardMaterial({ map: concreteTex, bumpMap: concreteTex, bumpScale: 0.5, roughness: 0.92, metalness: 0.02 }),
   concreteDark: new THREE.MeshStandardMaterial({ color: 0x6d7276, roughness: 0.95 }),
   steel: new THREE.MeshStandardMaterial({ color: 0x7e939b, roughness: 0.45, metalness: 0.75 }),
   steelDark: new THREE.MeshStandardMaterial({ color: 0x3c454c, roughness: 0.5, metalness: 0.8 }),
-  rail: new THREE.MeshStandardMaterial({ map: railTex, roughness: 0.44, metalness: 0.55, side: THREE.DoubleSide, envMapIntensity: 0.55 }),
+  rail: new THREE.MeshStandardMaterial({ map: railTex, roughness: 0.38, metalness: 0.72, side: THREE.DoubleSide, envMapIntensity: 0.95 }),
   post: new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: 0.45, metalness: 0.8 })
 };
 
@@ -4706,6 +4762,7 @@ function buildDeck(parent) {
     function (sv) { return -roadHalfAt(sv); },
     function (sv) { return roadHalfAt(sv); }, 0.02, 0.02,
     envMat(new THREE.MeshStandardMaterial({ map: road.map, roughnessMap: road.rough,
+      bumpMap: road.rough, bumpScale: 0.6,
       roughness: 1, metalness: 0.06, envMapIntensity: 0.9 }), "road"), 20);
   /* snow banks along both edges, only visible in snow */
   var snowBankMat = envMat(new THREE.MeshStandardMaterial({ color: 0xf2f5f8, roughness: 1 }), "snowTint");
@@ -5148,6 +5205,32 @@ var citySkyline = null, groundMesh = null;
   mGeo.setIndex(idx); mGeo.computeVertexNormals();
   sceneryGroup.add(new THREE.Mesh(mGeo, new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: 1, flatShading: true })));
+  /* farther ridge, hazier and taller, behind the first */
+  var seg2 = 110, verts2 = [], cols2 = [], idx2 = [];
+  var cFarLow = new THREE.Color(0x5d6d78), cFarHigh = new THREE.Color(0xa8b6c2);
+  var profile2 = [[1180, -6], [1330, 1], [1500, -8]];
+  for (var i2 = 0; i2 <= seg2; i2++) {
+    var ang2 = i2 / seg2 * Math.PI * 2;
+    var peak2 = 175 + Math.sin(ang2 * 2.3 + 4.1) * 62 + Math.sin(ang2 * 5.9) * 34;
+    profile2.forEach(function (pr) {
+      var r2 = pr[0] + Math.sin(ang2 * 4.1 + pr[0]) * 36;
+      var y2 = pr[1] < 0 ? pr[1] : peak2;
+      verts2.push(Math.cos(ang2) * r2, y2, Math.sin(ang2) * r2);
+      cTmp.copy(cFarLow).lerp(cFarHigh, clamp(y2 / 280, 0, 1));
+      cols2.push(cTmp.r, cTmp.g, cTmp.b);
+    });
+    if (i2 < seg2) {
+      var b2 = i2 * 3;
+      for (var k2 = 0; k2 < 2; k2++)
+        idx2.push(b2 + k2, b2 + k2 + 3, b2 + k2 + 1, b2 + k2 + 1, b2 + k2 + 3, b2 + k2 + 4);
+    }
+  }
+  var mGeo2 = new THREE.BufferGeometry();
+  mGeo2.setAttribute("position", new THREE.Float32BufferAttribute(verts2, 3));
+  mGeo2.setAttribute("color", new THREE.Float32BufferAttribute(cols2, 3));
+  mGeo2.setIndex(idx2); mGeo2.computeVertexNormals();
+  sceneryGroup.add(new THREE.Mesh(mGeo2, new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 1, flatShading: true })));
 
   var city = [], guard = 0;
   while (city.length < 80 && guard++ < 4000) {
@@ -5163,18 +5246,40 @@ var citySkyline = null, groundMesh = null;
     });
   }
   citySkyline = instanced(sceneryGroup, new THREE.BoxGeometry(1, 1, 1),
-    envMat(new THREE.MeshStandardMaterial({ map: buildingTex, emissive: 0xffffff, emissiveMap: buildingTex,
-      emissiveIntensity: 0.05 + envState.darkness * 0.6, roughness: 0.85 }), "building"),
+    envMat(new THREE.MeshStandardMaterial({ map: buildingTex, bumpMap: buildingTex, bumpScale: 0.4, emissive: 0xffffff, emissiveMap: buildingTex,
+      emissiveIntensity: 0.05 + envState.darkness * 0.6, roughness: 0.8 }), "building"),
     city, false);
 
+  var cloudTex = canvasTex(256, 128, function (g, w, h) {
+    for (var pi = 0; pi < 46; pi++) {
+      var px = w / 2 + (Math.random() - 0.5) * w * 0.72;
+      var py = h * 0.62 - Math.pow(Math.random(), 1.6) * h * 0.42
+        + Math.abs(px - w / 2) * 0.1;
+      var pr = rand(14, 42) * (1 - Math.abs(px - w / 2) / w * 0.7);
+      var pg = g.createRadialGradient(px, py, 1, px, py, pr);
+      pg.addColorStop(0, "rgba(255,255,255,.32)");
+      pg.addColorStop(0.65, "rgba(255,255,255,.14)");
+      pg.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = pg;
+      g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
+    }
+    /* shaded flat base */
+    var base = g.createLinearGradient(0, h * 0.55, 0, h * 0.92);
+    base.addColorStop(0, "rgba(120,130,150,0)");
+    base.addColorStop(1, "rgba(120,130,150,.20)");
+    g.fillStyle = base; g.fillRect(0, h * 0.55, w, h * 0.4);
+  });
   var cloudGroup = new THREE.Group();
-  for (var ci = 0; ci < 16; ci++) {
+  for (var ci = 0; ci < 26; ci++) {
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: softTex, color: ci % 3 ? 0xd9a58e : 0x9aa7c4, transparent: true,
-      opacity: rand(0.16, 0.34), depthWrite: false, fog: false }));
-    var ca = rand(0, Math.PI * 2), cr = rand(850, 1150);
-    sp.position.set(Math.cos(ca) * cr, rand(170, 330), Math.sin(ca) * cr);
-    sp.scale.set(rand(300, 540), rand(52, 104), 1);
+      map: cloudTex, color: ci % 3 ? 0xd9a58e : 0x9aa7c4, transparent: true,
+      opacity: rand(0.5, 0.95), depthWrite: false, fog: false }));
+    var ca = rand(0, Math.PI * 2), cr = rand(780, 1180);
+    var high = ci >= 18;
+    sp.position.set(Math.cos(ca) * cr, high ? rand(300, 430) : rand(165, 300),
+                    Math.sin(ca) * cr);
+    var cw = high ? rand(420, 680) : rand(280, 520);
+    sp.scale.set(cw, cw * rand(0.3, 0.42), 1);
     cloudGroup.add(sp);
   }
   cloudGroup.visible = !isSoftwareRenderer;
@@ -6491,8 +6596,9 @@ function makeCar(typeName, colorHex, opts) {
   var T = CAR_TYPES[typeName];
   var car = new THREE.Group();
   var paint = new THREE.MeshPhysicalMaterial({
-    color: colorHex, roughness: 0.23, metalness: 0.26,
-    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.65 });
+    color: colorHex, roughness: 0.34, metalness: 0.12,
+    clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.85,
+    specularIntensity: 1.1 });
   var carbon = new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.42, metalness: 0.55 });
   var blackTrim = new THREE.MeshStandardMaterial({ color: 0x0e1013, roughness: 0.72, metalness: 0.2 });
   var chrome = new THREE.MeshStandardMaterial({ color: 0xd7dde4, roughness: 0.16, metalness: 1, envMapIntensity: 1.2 });
@@ -7120,6 +7226,80 @@ function ensureFieldCars(total) {
 }
 var headlight = new THREE.SpotLight(0xfff0d0, 190, 72, 0.5, 0.65, 1.55);
 scene.add(headlight); scene.add(headlight.target);
+
+/* tyre marks: pooled quads laid by the rear wheels while drifting or
+   braking hard, fading out over ~14s. One draw call, no allocation. */
+var SKID_MAX = 900, skidCursor = 0, skidPrev = null;
+var skidPos = new Float32Array(SKID_MAX * 4 * 3);
+var skidAlpha = new Float32Array(SKID_MAX * 4);
+var skidBirth = new Float32Array(SKID_MAX).fill(-1e9);
+var skidGeo = new THREE.BufferGeometry();
+skidGeo.setAttribute("position", new THREE.BufferAttribute(skidPos, 3));
+skidGeo.setAttribute("aAlpha", new THREE.BufferAttribute(skidAlpha, 1));
+(function () {
+  var idx = new Uint32Array(SKID_MAX * 6);
+  for (var i = 0; i < SKID_MAX; i++) {
+    var b = i * 4;
+    idx.set([b, b + 1, b + 2, b + 1, b + 3, b + 2], i * 6);
+  }
+  skidGeo.setIndex(new THREE.BufferAttribute(idx, 1));
+})();
+var skidMesh = new THREE.Mesh(skidGeo, new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  polygonOffset: true, polygonOffsetFactor: -2,
+  vertexShader: "attribute float aAlpha; varying float vA;" +
+    "void main(){ vA = aAlpha;" +
+    " gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: "varying float vA;" +
+    "void main(){ gl_FragColor = vec4(0.03, 0.03, 0.035, vA); }"
+}));
+skidMesh.frustumCulled = false;
+skidMesh.renderOrder = 2;
+scene.add(skidMesh);
+function skidWheelPos(sign) {
+  var h = player.heading + (typeof slip !== "undefined" ? slip : 0);
+  var fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h);
+  return [player.pos.x - fx * 1.35 + rx * 0.82 * sign,
+          player.pos.y + 0.045,
+          player.pos.z - fz * 1.35 + rz * 0.82 * sign, rx, rz];
+}
+function updateSkidMarks() {
+  var laying = state === "racing" && typeof player !== "undefined" && player &&
+    Math.abs(player.speed) > 14 &&
+    (drifting || slipping || (player.braking && Math.abs(player.speed) > 30));
+  if (laying) {
+    var cur = [skidWheelPos(-1), skidWheelPos(1)];
+    if (skidPrev) {
+      for (var wI = 0; wI < 2; wI++) {
+        var a = skidPrev[wI], b = cur[wI];
+        var dx = b[0] - a[0], dz = b[2] - a[2];
+        if (dx * dx + dz * dz < 0.35) continue;
+        var q = skidCursor; skidCursor = (skidCursor + 1) % SKID_MAX;
+        var hw = 0.15, o = q * 12;
+        skidPos.set([
+          a[0] - a[3] * hw, a[1], a[2] - a[4] * hw,
+          a[0] + a[3] * hw, a[1], a[2] + a[4] * hw,
+          b[0] - b[3] * hw, b[1], b[2] - b[4] * hw,
+          b[0] + b[3] * hw, b[1], b[2] + b[4] * hw], o);
+        skidBirth[q] = elapsed;
+        skidGeo.attributes.position.needsUpdate = true;
+      }
+    }
+    skidPrev = cur;
+  } else skidPrev = null;
+  var anyAlive = false;
+  for (var i = 0; i < SKID_MAX; i++) {
+    var age = elapsed - skidBirth[i];
+    var al = age < 14 ? 0.5 * (1 - age / 14) : 0;
+    if (al > 0) anyAlive = true;
+    var o4 = i * 4;
+    if (skidAlpha[o4] !== al) {
+      skidAlpha[o4] = skidAlpha[o4 + 1] = skidAlpha[o4 + 2] = skidAlpha[o4 + 3] = al;
+    }
+  }
+  skidMesh.visible = anyAlive;
+  if (anyAlive) skidGeo.attributes.aAlpha.needsUpdate = true;
+}
 
 var TRAFFIC_DEFS = [
   { kind: "van",   frac: 0.12, lane: 1, speed: 24.5, len: 5.0, color: 0xdfe3e6 },
@@ -9081,11 +9261,31 @@ function commentaryHideTelop() {
   var bar = $("commentaryBar");
   if (bar) bar.classList.remove("show");
 }
+/* TTS reads 位 as くらい ("3位" -> さんくらい), so the spoken text
+   spells ranks in hiragana (3位 -> さんい, 1位 -> いちい, 最下位 ->
+   さいかい, 順位 -> じゅんい). The telop keeps the kanji. */
+function commentaryReading(text) {
+  var ones = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+  function numReading(n) {
+    if (n <= 0) return "れい";
+    if (n < 10) return ones[n];
+    if (n < 20) return "じゅう" + ones[n - 10];
+    if (n < 100) return ones[(n / 10) | 0] + "じゅう" + ones[n % 10];
+    return String(n);
+  }
+  return String(text)
+    .replace(/最下位/g, "さいかい")
+    .replace(/順位/g, "じゅんい")
+    .replace(/上位/g, "じょうい")
+    .replace(/下位/g, "かい")
+    .replace(/(\d+)\s*位/g, function (m, n) { return numReading(+n) + "い"; })
+    .replace(/位/g, "い");
+}
 function commentarySpeakNow(item) {
   commentarySpeaking = item;
   item.startedAt = performance.now();
   try {
-    var spoken = (item.speak || item.text)
+    var spoken = commentaryReading(item.speak || item.text)
       .replace(/！(?=[^！\s])/g, "！ ")
       .replace(/。(?=[^\s])/g, "。 ");
     var u = new SpeechSynthesisUtterance(spoken);
@@ -11418,7 +11618,7 @@ updateRouteRecord();
    PeerJS + public-MQTT-signaled WebRTC transports below. The host's
    course/time/weather/top-speed settings and start signal are shared,
    and every car position is streamed 15 times a second. */
-var GAME_VERSION = "2026.12.30-4（接続診断つき）";
+var GAME_VERSION = "2026.12.30-5（接続診断つき）";
 var net = { peer: null, peerjs: null, conns: {}, host: false, code: "", myId: "",
             players: {}, sendTimer: 0, applyingStart: false, raceId: 0, retries: 0,
             attempt: 0, watchdog: null, mqtt: null, pcs: {},
@@ -15219,6 +15419,7 @@ function frame() {
   var nowT = performance.now();
   if (isSoftwareRenderer && nowT - lastFrameT < 66) return;
   frameNo++;
+  adaptQuality(nowT - lastFrameT);
   try {
     var dt = Math.min((nowT - lastFrameT) / 1000, 0.05);
     lastFrameT = nowT;
@@ -15294,6 +15495,7 @@ function frame() {
     }
     updateParticles(dt);
     updatePrecip(dt, elapsed);
+    updateSkidMarks();
     /* dense-fog gimmick zones thicken the fog while you are inside */
     if (scene.fog && typeof player !== "undefined" && player) {
       var fogZone = zoneAt(player.s, player.lateral);
