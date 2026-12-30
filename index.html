@@ -1324,7 +1324,7 @@
           </div>
         </div>
         <div class="home-note">操作は左右ボタン（またはドラッグ・スマホの傾き）だけ。アクセルはオートONが初期設定だよ。実況と解説の2人がずっと喋って盛り上げるよ（音声と字幕は別々にON/OFFできるよ）。</div>
-        <span class="version-badge">版：2026.12.30-5（接続診断つき）</span>
+        <span class="version-badge">版：2026.12.30-6（接続診断つき）</span>
       </div>
 
       <!-- ===== page 1 : car ===== -->
@@ -1575,7 +1575,7 @@
           </div>
 <div class="setting span2 online-setting">
             <div class="lbl">友達とリアルタイム対戦（最大6人・常時サーバー）</div>
-            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-5（接続診断つき）</div>
+            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-6（接続診断つき）</div>
             <div class="info-line">対戦は常時起動している部屋サーバー経由だよ。誰かのスマホをサーバーにする必要はなく、時間の指定もないから、いつでも部屋を作って友達を呼べるよ。認証はないので、部屋コードを知っている人は入れるよ。コードは公開せず、友達にだけ教えてね。栄ドロケイも同じ部屋で対戦できるよ（部屋に入った状態で、トップの「名古屋・栄ドロケイ」→「警察で追う／泥棒で逃げる」をホストが押すと全員で開始）。</div>
             <label class="lbl" for="roomCode" style="display:block;margin-top:10px">部屋コード</label>
             <div class="grid2">
@@ -1808,7 +1808,7 @@ function canvasTex(w, h, draw) {
    much general traffic there is: 6:00-9:00 and 17:00-19:00 are rush hour.
    Weather drives grip: rain is slippery, snow is much more so, fog cuts
    visibility. Car choice modifies how badly the weather hurts (see the
-   car catalogue: AWD rally cars and Jeeps shrug off snow, an F40 does not). */
+   car catalogue: AWD rally cars shrug off snow, an F40 does not). */
 var WEATHERS = {
   clear:  { label: "晴れ", grip: 1.0,  visibility: 1.0,  wet: 0, snow: 0, grey: 0,    sun: 1.0,  trafficSpeed: 1.0,  note: "グリップ良好" },
   cloudy: { label: "くもり", grip: 0.97, visibility: 0.88, wet: 0, snow: 0, grey: 0.55, sun: 0.45, trafficSpeed: 0.97, note: "少し暗め・グリップほぼ通常" },
@@ -6440,38 +6440,38 @@ var CAR_TYPES = {
    ability and drift tendency, plus weight for collisions. */
 var CAR_CATALOG = [
   /* Toyota */
-  { maker:"トヨタ", name:"GR86", type:"coupe", color:0xc8101e, rim:0x1e2126, top:226, accel:58, corner:82, brake:72, snow:38, drift:92, mass:1280, len:0.96, wid:0.97, note:"軽いFR・ドリフトが楽しいバランス型" },
-  { maker:"トヨタ", name:"GRスープラ", type:"coupe", color:0xf2b705, rim:0x2b2f36, top:250, accel:82, corner:80, brake:82, snow:36, drift:78, mass:1520, len:1.0, wid:1.02, note:"直6ターボの力強い加速と安定感" },
-  { maker:"トヨタ", name:"GRヤリス", type:"hatch", color:0xe8eaed, rim:0x1e2126, top:230, accel:80, corner:88, brake:80, snow:94, drift:62, mass:1280, len:0.92, wid:0.98, note:"ラリー四駆・雪と峠でめっぽう強い" },
-  { maker:"トヨタ", name:"ランドクルーザー", type:"suv", color:0x3a3f47, rim:0x8b939c, top:210, accel:48, corner:42, brake:55, snow:97, drift:22, mass:2580, len:1.06, wid:1.08, note:"重くて遅いけど雪・悪路では無敵・ぶつかっても強い" },
+  { maker:"トヨタ", name:"GR86", type:"coupe", color:0xe8eaed, model:"gr86", rim:0x1e2126, top:226, accel:58, corner:82, brake:72, snow:38, drift:92, mass:1280, len:0.96, wid:0.97, note:"軽いFR・ドリフトが楽しいバランス型" },
+  { maker:"トヨタ", name:"GRスープラ", type:"coupe", color:0xe8eaed, model:"supra", rim:0x2b2f36, top:250, accel:82, corner:80, brake:82, snow:36, drift:78, mass:1520, len:1.0, wid:1.02, note:"直6ターボの力強い加速と安定感" },
+  { maker:"トヨタ", name:"GRヤリス", type:"hatch", color:0xc8101e, model:"yaris", rim:0x1e2126, top:230, accel:80, corner:88, brake:80, snow:94, drift:62, mass:1280, len:0.92, wid:0.98, note:"ラリー四駆・雪と峠でめっぽう強い" },
+  { maker:"トヨタ", name:"ランドクルーザー", type:"suv", color:0xe8eaed, model:"landcruiser", rim:0x8b939c, top:210, accel:48, corner:42, brake:55, snow:97, drift:22, mass:2580, len:1.06, wid:1.08, note:"重くて遅いけど雪・悪路では無敵・ぶつかっても強い" },
   /* Honda */
-  { maker:"ホンダ", name:"NSX", type:"supercar", color:0x8a0f1e, rim:0x2b2f36, top:308, accel:94, corner:90, brake:90, snow:58, drift:55, mass:1775, len:1.02, wid:1.04, note:"ハイブリッド四駆の鋭い加速と安定感" },
-  { maker:"ホンダ", name:"シビック タイプR", type:"hatch", color:0xe8eaed, rim:0x1e2126, top:272, accel:76, corner:90, brake:86, snow:44, drift:48, mass:1430, len:1.02, wid:1.0, note:"FF最速クラス・コーナーがとにかく速い" },
-  { maker:"ホンダ", name:"S2000", type:"coupe", color:0x1450c8, rim:0x8b939c, top:240, accel:62, corner:86, brake:70, snow:30, drift:95, mass:1250, len:0.94, wid:0.94, note:"高回転NA・軽くてよく滑る上級者向け" },
+  { maker:"ホンダ", name:"NSX", type:"supercar", color:0xc8101e, model:"nsx", rim:0x2b2f36, top:308, accel:94, corner:90, brake:90, snow:58, drift:55, mass:1775, len:1.02, wid:1.04, note:"ハイブリッド四駆の鋭い加速と安定感" },
+  { maker:"ホンダ", name:"シビック タイプR", type:"hatch", color:0xe8eaed, model:"civic", rim:0x1e2126, top:272, accel:76, corner:90, brake:86, snow:44, drift:48, mass:1430, len:1.02, wid:1.0, note:"FF最速クラス・コーナーがとにかく速い" },
+  { maker:"ホンダ", name:"S2000", type:"coupe", color:0xc9ced6, model:"s2000", rim:0x8b939c, top:240, accel:62, corner:86, brake:70, snow:30, drift:95, mass:1250, len:0.94, wid:0.94, note:"高回転NA・軽くてよく滑る上級者向け" },
   /* Nissan */
-  { maker:"日産", name:"GT-R", type:"gt", color:0x565d66, rim:0x1e2126, top:315, accel:95, corner:88, brake:88, snow:72, drift:50, mass:1765, len:1.02, wid:1.04, note:"四駆の怪物加速・どんな路面でも速い" },
-  { maker:"日産", name:"フェアレディZ", type:"coupe", color:0x1d4e89, rim:0x2b2f36, top:250, accel:78, corner:78, brake:78, snow:36, drift:84, mass:1580, len:1.0, wid:1.0, note:"V6ツインターボFR・ドリフトも得意" },
-  { maker:"日産", name:"スカイライン 400R", type:"sedan", color:0x101216, rim:0x3a3f47, top:250, accel:76, corner:72, brake:76, snow:66, drift:52, mass:1750, len:1.04, wid:1.0, note:"四駆セダン・高速安定性が高い" },
+  { maker:"日産", name:"GT-R", type:"gt", color:0x565d66, model:"gtr", rim:0x1e2126, top:315, accel:95, corner:88, brake:88, snow:72, drift:50, mass:1765, len:1.02, wid:1.04, note:"四駆の怪物加速・どんな路面でも速い" },
+  { maker:"日産", name:"フェアレディZ", type:"coupe", color:0xf2b705, model:"fairladyz", rim:0x2b2f36, top:250, accel:78, corner:78, brake:78, snow:36, drift:84, mass:1580, len:1.0, wid:1.0, note:"V6ツインターボFR・ドリフトも得意" },
+  { maker:"日産", name:"スカイライン 400R", type:"sedan", color:0x101216, model:"skyline", rim:0x3a3f47, top:250, accel:76, corner:72, brake:76, snow:66, drift:52, mass:1750, len:1.04, wid:1.0, note:"四駆セダン・高速安定性が高い" },
   /* Subaru */
-  { maker:"スバル", name:"WRX STI", type:"sedan", color:0x1450c8, rim:0xd9a441, top:255, accel:80, corner:86, brake:84, snow:96, drift:58, mass:1490, len:1.0, wid:1.0, note:"ラリー四駆・雪道と峠の王様" },
-  { maker:"スバル", name:"BRZ", type:"coupe", color:0x1d4e89, rim:0x2b2f36, top:226, accel:58, corner:84, brake:74, snow:40, drift:90, mass:1270, len:0.96, wid:0.97, note:"低重心FR・86の兄弟、コーナーが気持ちいい" },
-  { maker:"スバル", name:"レヴォーグ", type:"wagon", color:0x24344d, rim:0x3a3f47, top:215, accel:64, corner:74, brake:72, snow:90, drift:36, mass:1560, len:1.04, wid:1.0, note:"四駆ワゴン・雪でも安定して速い" },
+  { maker:"スバル", name:"WRX STI", type:"sedan", color:0x1450c8, model:"wrx", rim:0x2b2f36, top:255, accel:80, corner:86, brake:84, snow:96, drift:58, mass:1490, len:1.0, wid:1.0, note:"ラリー四駆・雪道と峠の王様" },
+  { maker:"スバル", name:"BRZ", type:"coupe", color:0x1d4e89, model:"brz", rim:0x2b2f36, top:226, accel:58, corner:84, brake:74, snow:40, drift:90, mass:1270, len:0.96, wid:0.97, note:"低重心FR・86の兄弟、コーナーが気持ちいい" },
+  { maker:"スバル", name:"レヴォーグ", type:"wagon", color:0xe8eaed, model:"levorg", rim:0x3a3f47, top:215, accel:64, corner:74, brake:72, snow:90, drift:36, mass:1560, len:1.04, wid:1.0, note:"四駆ワゴン・雪でも安定して速い" },
   /* Mitsubishi */
-  { maker:"三菱", name:"ランサーエボリューション", type:"sedan", color:0xc8101e, rim:0x1e2126, top:242, accel:82, corner:90, brake:86, snow:95, drift:66, mass:1540, len:1.0, wid:1.0, note:"ラリー四駆・雪も峠もガンガン行ける" },
+  { maker:"三菱", name:"ランサーエボリューション", type:"sedan", color:0xe8eaed, model:"evo", rim:0x1e2126, top:242, accel:82, corner:90, brake:86, snow:95, drift:66, mass:1540, len:1.0, wid:1.0, note:"ラリー四駆・雪も峠もガンガン行ける" },
   /* Ferrari */
-  { maker:"フェラーリ", name:"SF90 ストラダーレ", type:"supercar", color:0xc8101e, rim:0x1e2126, top:340, accel:99, corner:92, brake:94, snow:52, drift:58, mass:1570, len:1.02, wid:1.05, note:"1000馬力ハイブリッド四駆・加速が異次元" },
-  { maker:"フェラーリ", name:"812 スーパーファスト", type:"gt", color:0x8a0f1e, rim:0x8b939c, top:340, accel:92, corner:82, brake:88, snow:28, drift:80, mass:1630, len:1.04, wid:1.03, note:"V12 FR・最高速とドリフトの迫力" },
-  { maker:"フェラーリ", name:"F40", type:"supercar", color:0xd40000, rim:0x8b939c, top:324, accel:88, corner:84, brake:70, snow:16, drift:96, mass:1100, len:1.0, wid:1.04, note:"伝説の軽量ターボ・雪では即スピン級に滑る" },
+  { maker:"フェラーリ", name:"SF90 ストラダーレ", type:"supercar", color:0xc8101e, model:"sf90", rim:0x1e2126, top:340, accel:99, corner:92, brake:94, snow:52, drift:58, mass:1570, len:1.02, wid:1.05, note:"1000馬力ハイブリッド四駆・加速が異次元" },
+  { maker:"フェラーリ", name:"812 スーパーファスト", type:"gt", color:0xc8101e, model:"ferrari812", rim:0x8b939c, top:340, accel:92, corner:82, brake:88, snow:28, drift:80, mass:1630, len:1.04, wid:1.03, note:"V12 FR・最高速とドリフトの迫力" },
+  { maker:"フェラーリ", name:"F40", type:"supercar", color:0xd40000, model:"f40", rim:0xc9ced6, top:324, accel:88, corner:84, brake:70, snow:16, drift:96, mass:1100, len:1.0, wid:1.04, note:"伝説の軽量ターボ・雪では即スピン級に滑る" },
   /* Lamborghini */
-  { maker:"ランボルギーニ", name:"レヴエルト", type:"supercar", color:0xf2b705, rim:0x1e2126, top:350, accel:98, corner:90, brake:92, snow:55, drift:56, mass:1772, len:1.04, wid:1.06, note:"V12ハイブリッド四駆・加速と最高速" },
-  { maker:"ランボルギーニ", name:"ウラカン STO", type:"supercar", color:0x2e9e5b, rim:0x1e2126, top:310, accel:93, corner:96, brake:95, snow:34, drift:62, mass:1339, len:1.0, wid:1.05, note:"サーキット仕様・コーナーとブレーキ最強クラス" },
-  { maker:"ランボルギーニ", name:"ウルス", type:"suv", color:0x101216, rim:0x2b2f36, top:305, accel:90, corner:66, brake:84, snow:78, drift:34, mass:2200, len:1.08, wid:1.08, note:"スーパーSUV・重いのにめちゃくちゃ速い" },
+  { maker:"ランボルギーニ", name:"レヴエルト", type:"supercar", color:0xe86a17, model:"revuelto", rim:0x1e2126, top:350, accel:98, corner:90, brake:92, snow:55, drift:56, mass:1772, len:1.04, wid:1.06, note:"V12ハイブリッド四駆・加速と最高速" },
+  { maker:"ランボルギーニ", name:"ウラカン STO", type:"supercar", color:0xe86a17, model:"huracan", rim:0x1e2126, top:310, accel:93, corner:96, brake:95, snow:34, drift:62, mass:1339, len:1.0, wid:1.05, note:"サーキット仕様・コーナーとブレーキ最強クラス" },
+  { maker:"ランボルギーニ", name:"ウルス", type:"suv", color:0x2b2f36, model:"urus", rim:0x2b2f36, top:305, accel:90, corner:66, brake:84, snow:78, drift:34, mass:2200, len:1.08, wid:1.08, note:"スーパーSUV・重いのにめちゃくちゃ速い" },
   /* Bugatti */
-  { maker:"ブガッティ", name:"シロン スーパースポーツ", type:"gt", color:0x1d2f6e, rim:0x8b939c, top:440, accel:97, corner:74, brake:86, snow:42, drift:40, mass:1978, len:1.04, wid:1.06, note:"最高速440km/hの怪物・直線は誰も勝てない" },
-  { maker:"ブガッティ", name:"ボリード", type:"supercar", color:0x1450c8, rim:0x1e2126, top:380, accel:99, corner:97, brake:97, snow:24, drift:60, mass:1240, len:1.02, wid:1.06, note:"サーキット専用・加速もコーナーも最強" },
-  { maker:"ブガッティ", name:"ヴェイロン 16.4", type:"gt", color:0x565d66, rim:0x8b939c, top:407, accel:94, corner:70, brake:82, snow:44, drift:38, mass:1888, len:1.02, wid:1.06, note:"元祖400km/h・重くて直線番長" },
-  /* Jeep */
-  { maker:"Jeep", name:"グランドチェロキー トラックホーク", type:"suv", color:0x8a0f1e, rim:0x1e2126, top:290, accel:88, corner:60, brake:80, snow:84, drift:32, mass:2433, len:1.06, wid:1.06, note:"707馬力SUV・重いのに加速がすごい" }
+  { maker:"ブガッティ", name:"シロン スーパースポーツ", type:"gt", color:0x101216, model:"chiron", rim:0x8b939c, top:440, accel:97, corner:74, brake:86, snow:42, drift:40, mass:1978, len:1.04, wid:1.06, note:"最高速440km/hの怪物・直線は誰も勝てない" },
+  { maker:"ブガッティ", name:"ボリード", type:"supercar", color:0x17191d, model:"bolide", rim:0x1e2126, top:380, accel:99, corner:97, brake:97, snow:24, drift:60, mass:1240, len:1.02, wid:1.06, note:"サーキット専用・加速もコーナーも最強" },
+  { maker:"ブガッティ", name:"ヴェイロン 16.4", type:"gt", color:0x1d2f6e, model:"veyron", rim:0x8b939c, top:407, accel:94, corner:70, brake:82, snow:44, drift:38, mass:1888, len:1.02, wid:1.06, note:"元祖400km/h・重くて直線番長" },
+  /* Lexus */
+  { maker:"レクサス", name:"LFA", type:"coupe", color:0xe8eaed, model:"lfa", rim:0x2b2f36, top:325, accel:90, corner:88, brake:88, snow:30, drift:70, mass:1480, len:1.02, wid:1.03, note:"V10の咆哮・軽くて鋭い国産スーパーカー" }
 ];
 function carPerf(c) {
   return c.accel * 0.34 + c.corner * 0.3 + c.brake * 0.16 + Math.min(c.top, 360) / 3.6 * 0.2;
@@ -6502,20 +6502,57 @@ tireTex.wrapS = tireTex.wrapT = THREE.RepeatWrapping;
 tireTex.repeat.set(6, 1);
 
 var rimFaceCache = {};
-function rimFaceTexture(colorHex) {
-  if (rimFaceCache[colorHex]) return rimFaceCache[colorHex];
+function rimFaceTexture(colorHex, style) {
+  style = style || "five";
+  var cacheKey = colorHex + "|" + style;
+  if (rimFaceCache[cacheKey]) return rimFaceCache[cacheKey];
   var col = "#" + colorHex.toString(16).padStart(6, "0");
   var tex = canvasTex(256, 256, function (g, w, h) {
     g.fillStyle = "#141519"; g.fillRect(0, 0, w, h);
     g.translate(128, 128);
+    if (style === "steel" || style === "truck") {
+      /* pressed-steel wheel: dished disc, ring of ventilation holes,
+         hub with lug nuts (kei cars, vans and trucks) */
+      g.fillStyle = col;
+      g.beginPath(); g.arc(0, 0, 122, 0, 7); g.fill();
+      g.fillStyle = "rgba(0,0,0,.18)";
+      g.beginPath(); g.arc(0, 0, 96, 0, 7); g.fill();
+      g.fillStyle = col;
+      g.beginPath(); g.arc(0, 0, 88, 0, 7); g.fill();
+      g.fillStyle = "#141519";
+      var holes = style === "truck" ? 10 : 8;
+      for (var hi = 0; hi < holes; hi++) {
+        var ha = hi / holes * Math.PI * 2;
+        g.beginPath();
+        g.arc(Math.cos(ha) * 72, Math.sin(ha) * 72, style === "truck" ? 13 : 11, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = col;
+      g.beginPath(); g.arc(0, 0, 38, 0, 7); g.fill();
+      g.fillStyle = "#2a2d33";
+      var lugs = style === "truck" ? 8 : 4;
+      for (var li = 0; li < lugs; li++) {
+        var la = li / lugs * Math.PI * 2 + 0.4;
+        g.beginPath(); g.arc(Math.cos(la) * 24, Math.sin(la) * 24, 6, 0, 7); g.fill();
+      }
+      g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill();
+      return;
+    }
+    var spokes = style === "multi" ? 10 : style === "mesh" ? 14 : 5;
+    var halfW = style === "multi" ? 8 : style === "mesh" ? 5 : style === "star" ? 21 : 17;
     g.fillStyle = col;
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < spokes; i++) {
       g.save();
-      g.rotate(i / 5 * Math.PI * 2);
+      g.rotate(i / spokes * Math.PI * 2);
       g.beginPath();
-      g.moveTo(-17, -16); g.lineTo(17, -16); g.lineTo(10, -118); g.lineTo(-10, -118);
+      g.moveTo(-halfW, -16); g.lineTo(halfW, -16);
+      g.lineTo(halfW * 0.58, -118); g.lineTo(-halfW * 0.58, -118);
       g.closePath(); g.fill();
       g.restore();
+    }
+    if (style === "mesh") {
+      g.strokeStyle = col; g.lineWidth = 7;
+      g.beginPath(); g.arc(0, 0, 78, 0, 7); g.stroke();
     }
     g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill();
     g.fillStyle = "#101114";
@@ -6523,10 +6560,10 @@ function rimFaceTexture(colorHex) {
     g.strokeStyle = col; g.lineWidth = 9;
     g.beginPath(); g.arc(0, 0, 120, 0, 7); g.stroke();
   });
-  rimFaceCache[colorHex] = tex;
+  rimFaceCache[cacheKey] = tex;
   return tex;
 }
-function makeWheel(r, width, rimColor, sideSign) {
+function makeWheel(r, width, rimColor, sideSign, rimStyle) {
   var steer = new THREE.Group(), spin = new THREE.Group();
   steer.userData.noMerge = true;
   steer.add(spin);
@@ -6537,7 +6574,7 @@ function makeWheel(r, width, rimColor, sideSign) {
     new THREE.MeshStandardMaterial({ color: 0xb9c0c7, roughness: 0.35, metalness: 0.9 }));
   disc.rotation.z = Math.PI / 2; disc.position.x = sideSign * (width / 2 - 0.055); steer.add(disc);
   var face = new THREE.Mesh(new THREE.CircleGeometry(r * 0.68, 26),
-    new THREE.MeshStandardMaterial({ map: rimFaceTexture(rimColor), roughness: 0.34, metalness: 0.85, envMapIntensity: 1.05 }));
+    new THREE.MeshStandardMaterial({ map: rimFaceTexture(rimColor, rimStyle), roughness: 0.34, metalness: 0.85, envMapIntensity: 1.05 }));
   face.position.x = sideSign * (width / 2 - 0.012);
   face.rotation.y = sideSign * Math.PI / 2;
   spin.add(face);
@@ -6591,9 +6628,49 @@ function mergeStaticParts(group, excludeMats) {
     group.add(mesh);
   });
 }
+/* Per-model visual identity, matched to the photo catalogue: spoiler
+   kind, exhaust layout and wheel style per car. The identifying details
+   themselves (ducts, grilles, lamp shapes, roof shapes) are added inside
+   makeCar. No licence plates on any car. */
+var MODEL_TWEAK = {
+  gr86:        { spoiler: "ducktail", exhaust: [-0.52, 0.52], rimStyle: "multi" },
+  supra:       { spoiler: "ducktail", exhaust: [-0.55, 0.55], rimStyle: "multi" },
+  yaris:       { spoiler: "none", exhaust: [-0.5, 0.5], rimStyle: "multi" },
+  landcruiser: { spoiler: "none", exhaust: [-0.55], rimStyle: "multi" },
+  nsx:         { spoiler: "ducktail", sideIntake: false, exhaust: [-0.45, 0.45], rimStyle: "multi" },
+  civic:       { spoiler: "none", exhaust: [-0.16, 0, 0.16], rimStyle: "five" },
+  s2000:       { spoiler: "none", exhaust: [-0.5, 0.5], rimStyle: "five" },
+  gtr:         { spoiler: "wing", exhaust: [-0.62, -0.42, 0.42, 0.62], rimStyle: "multi" },
+  fairladyz:   { spoiler: "ducktail", exhaust: [-0.55, 0.55], rimStyle: "multi" },
+  skyline:     { spoiler: "ducktail", exhaust: [-0.55, 0.55], rimStyle: "multi" },
+  wrx:         { spoiler: "wing", exhaust: [-0.62, -0.42, 0.42, 0.62], rimStyle: "mesh" },
+  brz:         { spoiler: "ducktail", exhaust: [-0.52, 0.52], rimStyle: "multi" },
+  levorg:      { spoiler: "none", exhaust: [-0.55, 0.55], rimStyle: "multi" },
+  evo:         { spoiler: "wing", exhaust: [0.5], rimStyle: "multi" },
+  sf90:        { spoiler: "ducktail", sideIntake: false, exhaust: [-0.28, 0.28], rimStyle: "five" },
+  ferrari812:  { spoiler: "ducktail", sideIntake: false, exhaust: [-0.55, -0.35, 0.35, 0.55], rimStyle: "five" },
+  f40:         { spoiler: "wing", sideIntake: false, exhaust: [-0.22, 0, 0.22], rimStyle: "star" },
+  revuelto:    { spoiler: "ducktail", sideIntake: false, exhaust: [], rimStyle: "multi" },
+  huracan:     { spoiler: "wing", sideIntake: false, exhaust: [], rimStyle: "multi" },
+  urus:        { spoiler: "none", exhaust: [-0.6, -0.4, 0.4, 0.6], rimStyle: "multi" },
+  chiron:      { spoiler: "active", sideIntake: false, exhaust: [], rimStyle: "multi" },
+  bolide:      { spoiler: "wing", sideIntake: false, exhaust: [], rimStyle: "multi" },
+  veyron:      { spoiler: "active", sideIntake: false, exhaust: [], rimStyle: "multi" },
+  jeep:        { spoiler: "none", exhaust: [-0.55, 0.55], rimStyle: "five" },
+  lfa:         { spoiler: "ducktail", sideIntake: false, exhaust: [], rimStyle: "multi" },
+  /* general traffic */
+  kei:     { spoiler: "none", exhaust: [-0.4], rimStyle: "steel" },
+  compact: { spoiler: "none", exhaust: [-0.42], rimStyle: "steel" },
+  sedanT:  { spoiler: "none", exhaust: [-0.48], rimStyle: "multi" },
+  suvT:    { spoiler: "none", exhaust: [-0.5], rimStyle: "multi" },
+  minivan: { spoiler: "none", exhaust: [-0.5], rimStyle: "multi" },
+  wagonT:  { spoiler: "none", exhaust: [-0.5], rimStyle: "multi" }
+};
 function makeCar(typeName, colorHex, opts) {
   opts = opts || {};
-  var T = CAR_TYPES[typeName];
+  var model = opts.model || "";
+  var plain = !!opts.plain; /* general-traffic car: no aero, no light bar */
+  var T = Object.assign({}, CAR_TYPES[typeName], MODEL_TWEAK[model] || {});
   var car = new THREE.Group();
   var paint = new THREE.MeshPhysicalMaterial({
     color: colorHex, roughness: 0.34, metalness: 0.12,
@@ -6609,15 +6686,19 @@ function makeCar(typeName, colorHex, opts) {
   var maxHW = Math.max.apply(null, T.body.map(function (s) { return s[1]; }));
 
   car.add(loftBody(T.body, paint, 0.035));
-  car.add(loftBody(T.cabin, glass, 0.05));
-  /* painted roof panel */
-  var roofSections = T.cabin.slice(1, 4).map(function (sec) {
-    return [sec[0], sec[1] * 0.86, sec[3] - 0.11, sec[3] + 0.015, 0.84];
-  });
-  car.add(loftBody(roofSections, paint, 0.02));
-  var fin = roundedBox(0.04, 0.09, 0.26, 0.018, paint);
-  fin.position.set(0, T.cabin[1][3] - 0.01, T.cabin[1][0] + 0.05); fin.rotation.x = -0.2;
-  car.add(fin);
+  if (model !== "s2000") car.add(loftBody(T.cabin, glass, 0.05));
+  /* painted roof panel (the S2000 is an open roadster: no roof at all) */
+  if (model !== "s2000") {
+    var roofSections = T.cabin.slice(1, 4).map(function (sec) {
+      return [sec[0], sec[1] * 0.86, sec[3] - 0.11, sec[3] + 0.015, 0.84];
+    });
+    car.add(loftBody(roofSections, paint, 0.02));
+    if (!plain && model !== "huracan" && model !== "bolide" && model !== "veyron") {
+      var fin = roundedBox(0.04, 0.09, 0.26, 0.018, paint);
+      fin.position.set(0, T.cabin[1][3] - 0.01, T.cabin[1][0] + 0.05); fin.rotation.x = -0.2;
+      car.add(fin);
+    }
+  }
 
   /* interior + driver (right-hand drive) */
   var interior = new THREE.MeshStandardMaterial({ color: 0x343a44, roughness: 0.92, emissive: 0x0d1016 });
@@ -6652,12 +6733,14 @@ function makeCar(typeName, colorHex, opts) {
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.035; blob.renderOrder = 1; blob.userData.noMerge = true;
   car.add(blob);
 
-  /* front: splitter, intake, lights, plate */
-  var splitter = roundedBox(maxHW * 1.78, 0.07, 0.55, 0.03, carbon);
-  splitter.position.set(0, 0.15, frontZ - 0.14); car.add(splitter);
-  var intake = roundedBox(maxHW * 1.42, 0.3, 0.2, 0.07, blackTrim);
+  /* front: splitter, intake, lights (no licence plate) */
+  if (!plain) {
+    var splitter = roundedBox(maxHW * 1.78, 0.07, 0.55, 0.03, carbon);
+    splitter.position.set(0, 0.15, frontZ - 0.14); car.add(splitter);
+  }
+  var intake = roundedBox(maxHW * 1.42, plain ? 0.22 : 0.3, 0.2, 0.07, blackTrim);
   intake.position.set(0, 0.4, frontZ - 0.07); intake.rotation.x = 0.16; car.add(intake);
-  [-0.07, 0.02, 0.11].forEach(function (dy) {
+  if (!model) [-0.07, 0.02, 0.11].forEach(function (dy) {
     var slat = roundedBox(maxHW * 1.3, 0.028, 0.03, 0.01, chrome);
     slat.position.set(0, 0.4 + dy, frontZ + 0.015); car.add(slat);
   });
@@ -6725,8 +6808,13 @@ function makeCar(typeName, colorHex, opts) {
 
   /* rear: light bar, diffuser, exhausts, plate, spoiler */
   var tailMat = new THREE.MeshStandardMaterial({ color: 0x8f0f16, emissive: 0xff1e28, emissiveIntensity: 2.2, roughness: 0.3 });
-  var tailBar = roundedBox(maxHW * 1.58, 0.1, 0.07, 0.03, tailMat);
-  tailBar.position.set(0, T.tailY, rearZ - 0.015); car.add(tailBar);
+  /* full-width light bar only on the cars that really have one; the rest
+     get separate lamps in the model-detail pass below */
+  var lightBarModels = { nsx: 1, sf90: 1, revuelto: 1, huracan: 1, chiron: 1, bolide: 1, veyron: 1 };
+  if (!model || lightBarModels[model]) {
+    var tailBar = roundedBox(maxHW * 1.58, 0.1, 0.07, 0.03, tailMat);
+    tailBar.position.set(0, T.tailY, rearZ - 0.015); car.add(tailBar);
+  }
   var rearPanel = roundedBox(maxHW * 1.5, 0.3, 0.06, 0.03, blackTrim);
   rearPanel.position.set(0, T.tailY - 0.26, rearZ - 0.01); car.add(rearPanel);
   var tailGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: 0xff2a30,
@@ -6758,23 +6846,28 @@ function makeCar(typeName, colorHex, opts) {
   var badgeR = new THREE.Mesh(new THREE.CircleGeometry(0.055, 16), chrome);
   badgeR.position.set(0, Math.max(0.72, T.tailY - 0.12), rearZ - 0.055);
   badgeR.rotation.y = Math.PI; car.add(badgeR);
-  var plateT = plateTexture(opts.plate || "品川 300 あ 12-34");
-  var plateMat = new THREE.MeshStandardMaterial({ map: plateT, roughness: 0.5 });
-  var plateR = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.23), plateMat);
-  plateR.position.set(0, 0.58, rearZ - 0.045); plateR.rotation.y = Math.PI; car.add(plateR);
-  var plateF = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.23), plateMat);
-  plateF.position.set(0, 0.44, frontZ + 0.035); plateF.rotation.x = -0.12; car.add(plateF);
+  /* no licence plates, front or rear */
 
-  if (T.spoiler === "wing") {
+  if (opts.race) {
+    /* the tournament GT wing below replaces the stock spoiler */
+  } else if (T.spoiler === "wing") {
+    /* pedestal wing sized to the car: sedan wings (WRX STI, Evo X) sit
+       about roof-high, supercar wings lower over the deck */
+    var deckY = T.body[1][3];
+    var wingY = Math.max(1.3, deckY + 0.44);
+    var wingW = model === "bolide" ? 1.86 : 1.72;
     [-0.55, 0.55].forEach(function (x) {
-      var strut = roundedBox(0.07, 0.42, 0.3, 0.03, carbon);
-      strut.position.set(x, 1.08, rearZ + 0.28); strut.rotation.x = 0.18; car.add(strut);
+      var strutH = wingY - deckY + 0.1;
+      var strut = roundedBox(0.07, strutH, 0.3, 0.03, carbon);
+      strut.position.set(x, deckY + strutH / 2 - 0.05, rearZ + 0.28);
+      strut.rotation.x = 0.18; car.add(strut);
     });
-    var wing = roundedBox(1.72, 0.06, 0.42, 0.025, carbon);
-    wing.position.set(0, 1.32, rearZ + 0.2); wing.rotation.x = -0.14; car.add(wing);
-    [-0.86, 0.86].forEach(function (x) {
-      var end = roundedBox(0.04, 0.24, 0.46, 0.02, carbon);
-      end.position.set(x, 1.3, rearZ + 0.2); car.add(end);
+    var wing = roundedBox(wingW, 0.06, 0.42, 0.025, model === "f40" ? paint : carbon);
+    wing.position.set(0, wingY, rearZ + 0.2); wing.rotation.x = -0.14; car.add(wing);
+    [-wingW / 2, wingW / 2].forEach(function (x) {
+      var end = roundedBox(0.04, model === "f40" || model === "bolide" ? 0.34 : 0.24, 0.46, 0.02,
+        model === "f40" ? paint : carbon);
+      end.position.set(x, wingY - 0.02, rearZ + 0.2); car.add(end);
     });
   } else if (T.spoiler === "ducktail") {
     var duck = roundedBox(maxHW * 1.5, 0.06, 0.3, 0.025, paint);
@@ -6854,8 +6947,10 @@ function makeCar(typeName, colorHex, opts) {
   /* wheels + arch openings */
   var wheels = [];
   var rimColor = opts.rim || 0x2b2f36;
-  [[-1, T.wheelF, 0.345, 0.3, true], [1, T.wheelF, 0.345, 0.3, true],
-   [-1, T.wheelR, 0.36, 0.34, false], [1, T.wheelR, 0.36, 0.34, false]].forEach(function (wd) {
+  var wheelR = typeName === "suv" ? 0.4 : typeName === "vanbox" ? 0.36
+    : model === "kei" ? 0.29 : model === "compact" ? 0.32 : 0.345;
+  [[-1, T.wheelF, wheelR, 0.3, true], [1, T.wheelF, wheelR, 0.3, true],
+   [-1, T.wheelR, wheelR + 0.015, 0.34, false], [1, T.wheelR, wheelR + 0.015, 0.34, false]].forEach(function (wd) {
     var sgn = wd[0], wz = wd[1], wr = wd[2];
     var arch = new THREE.Mesh(new THREE.CircleGeometry(wr + 0.105, 26), archMat);
     arch.position.set(sgn * (T.archX + 0.012), wr, wz);
@@ -6865,12 +6960,510 @@ function makeCar(typeName, colorHex, opts) {
     trim.position.set(sgn * (T.archX + 0.03), wr, wz);
     trim.rotation.y = Math.PI / 2;
     car.add(trim);
-    var w = makeWheel(wr, wd[3], rimColor, sgn);
+    var w = makeWheel(wr, wd[3], rimColor, sgn, opts.rimStyle || T.rimStyle);
     w.steer.position.set(sgn * (T.archX - 0.1), wr, wz);
     w.front = wd[4];
     car.add(w.steer);
     wheels.push(w);
   });
+
+  /* ===== per-model identifying details, matched to the photo catalogue =====
+     Hood ducts and holes, grille shapes, lamp signatures, side intakes,
+     roof shapes (double-bubble, snorkel, silver scoops), wings and tail
+     lamps. Everything is merged by material below, so the extra parts
+     cost almost no draw calls; tiny trim is skipped on software
+     renderers. No licence plates anywhere. */
+  (function addModelDetails() {
+    if (!model) return;
+    var fine = !isSoftwareRenderer;
+    var redMat = new THREE.MeshStandardMaterial({ color: 0xc8101e, roughness: 0.4, metalness: 0.2 });
+    var yellowMat = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.4, metalness: 0.2 });
+    var amberMat = new THREE.MeshStandardMaterial({ color: 0x7a4a08, emissive: 0xffa018, emissiveIntensity: 0.55, roughness: 0.4 });
+    var blueMat = new THREE.MeshStandardMaterial({ color: 0x1450c8, roughness: 0.35, metalness: 0.3 });
+    var fz = frontZ, rz = rearZ, hw = maxHW;
+    var roofY = T.cabin[2][3] + 0.045, roofZ = T.cabin[2][0];
+    function B(w, h, d, mat, x, y, z, rx, ry, rzz) {
+      var m = roundedBox(w, h, d, Math.min(0.03, h * 0.4), mat);
+      m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rzz || 0);
+      car.add(m); return m;
+    }
+    function Disc(r, mat, x, y, z, rx, ry) {
+      var m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), mat);
+      m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0);
+      car.add(m); return m;
+    }
+    function Cyl(r, len, mat, x, y, z, rx, ry, rzz, seg) {
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg || 16), mat);
+      m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rzz || 0);
+      car.add(m); return m;
+    }
+    function hoodY(z) {
+      var b = T.body;
+      for (var i = 0; i < b.length - 1; i++) {
+        if (z >= b[i][0] && z <= b[i + 1][0]) {
+          var t = (z - b[i][0]) / (b[i + 1][0] - b[i][0]);
+          return b[i][3] + (b[i + 1][3] - b[i][3]) * t + 0.04;
+        }
+      }
+      return b[b.length - 1][3] + 0.04;
+    }
+    function grille(w, h, y, mat) { return B(w, h, 0.09, mat || blackTrim, 0, y, fz - 0.03, 0.1); }
+    function meshBars(w, y, n, gap) {
+      if (!fine) return;
+      for (var i = 0; i < n; i++)
+        B(w, 0.018, 0.02, carbon, 0, y + (i - (n - 1) / 2) * gap, fz + 0.025, 0.1);
+    }
+    function tailLamps(w, h, x, y) {
+      [-1, 1].forEach(function (sgn) {
+        B(w, h, 0.06, tailMat, sgn * x, y, rz - 0.03);
+      });
+    }
+    function roundTails(xs, y, r) {
+      xs.forEach(function (x) { Disc(r, tailMat, x, y, rz - 0.045, 0, Math.PI); });
+    }
+    function calipers(mat) {
+      if (!fine) return;
+      [-1, 1].forEach(function (sgn) {
+        B(0.035, 0.17, 0.1, mat, sgn * (T.archX + 0.05), 0.44, T.wheelF + 0.17);
+        B(0.035, 0.15, 0.09, mat, sgn * (T.archX + 0.05), 0.44, T.wheelR + 0.17);
+      });
+    }
+    function exhaustPipe(x, y, r) {
+      Cyl(r || 0.06, 0.26, chrome, x, y, rz - 0.05, Math.PI / 2);
+      Disc((r || 0.06) * 0.78, blackTrim, x, y, rz - 0.185, 0, Math.PI);
+    }
+    function sideDuct(y, z, h, d, mat) {
+      [-1, 1].forEach(function (sgn) {
+        B(0.045, h, d, mat || blackTrim, sgn * (hw + 0.008), y, z);
+      });
+    }
+    function shield(mat) { /* Ferrari / Lamborghini fender shield */
+      [-1, 1].forEach(function (sgn) {
+        B(0.025, 0.17, 0.12, mat, sgn * (hw + 0.01), 0.74, T.wheelF - 0.58);
+      });
+    }
+    function roofRails() {
+      [-1, 1].forEach(function (sgn) {
+        B(0.06, 0.055, 1.85, blackTrim, sgn * 0.6, roofY + 0.02, roofZ - 0.25);
+      });
+    }
+    function archFlares(mat) {
+      [-1, 1].forEach(function (sgn) {
+        [T.wheelF, T.wheelR].forEach(function (wz) {
+          B(0.07, 0.16, 0.95, mat || blackTrim, sgn * (hw + 0.01), 0.78, wz);
+        });
+      });
+    }
+    /* wipers resting at the base of the windscreen */
+    if (model !== "s2000") [-1, 1].forEach(function (sgn) {
+      B(0.46, 0.018, 0.03, blackTrim, sgn * 0.31, T.cabin[5][3] + 0.06,
+        T.cabin[5][0] - 0.06, -0.5, 0, sgn * 0.1);
+    });
+
+    switch (model) {
+    case "gr86": /* wide trapezoid grille, boomerang corner ducts,
+                    pagoda roof, L-shaped fender outlet */
+      grille(1.18, 0.36, 0.42); meshBars(1.1, 0.42, 4, 0.08);
+      B(0.1, 0.05, 0.03, redMat, 0.42, 0.5, fz + 0.03);
+      [-1, 1].forEach(function (sgn) {
+        B(0.17, 0.44, 0.09, blackTrim, sgn * 0.79, 0.46, fz - 0.12, 0, -sgn * 0.35, sgn * 0.14);
+        B(0.07, 0.035, 1.0, paint, sgn * 0.29, roofY, roofZ);
+        B(0.04, 0.3, 0.13, blackTrim, sgn * (hw + 0.005), 0.62, T.wheelF - 0.64, 0, 0, sgn * 0.18);
+      });
+      tailLamps(0.44, 0.11, 0.55, T.tailY); calipers(redMat);
+      break;
+    case "brz": /* low wide hexagonal grille with the badge above it on the
+                   bodywork, C-shaped corner intakes, pagoda roof */
+      grille(1.28, 0.3, 0.44); meshBars(1.18, 0.44, 3, 0.09);
+      B(1.28, 0.045, 0.03, chrome, 0, 0.62, fz + 0.01, 0.1);
+      Disc(0.075, blueMat, 0, 0.72, fz - 0.1, -0.35);
+      [-1, 1].forEach(function (sgn) {
+        B(0.16, 0.4, 0.09, blackTrim, sgn * 0.8, 0.46, fz - 0.12, 0, -sgn * 0.35);
+        B(0.14, 0.035, 0.03, chrome, sgn * 0.8, 0.52, fz - 0.06, 0, -sgn * 0.35);
+        B(0.07, 0.035, 1.0, paint, sgn * 0.29, roofY, roofZ);
+        B(0.04, 0.28, 0.12, blackTrim, sgn * (hw + 0.005), 0.62, T.wheelF - 0.64, 0, 0, sgn * 0.18);
+      });
+      tailLamps(0.44, 0.11, 0.55, T.tailY);
+      break;
+    case "supra": /* pointed F1 nose, three-part intake, double-bubble roof */
+      B(0.2, 0.13, 0.34, paint, 0, 0.6, fz - 0.08, 0.15);
+      grille(0.72, 0.3, 0.4);
+      [-1, 1].forEach(function (sgn) {
+        B(0.44, 0.36, 0.09, blackTrim, sgn * 0.66, 0.42, fz - 0.14, 0.1, -sgn * 0.3);
+        B(0.1, 0.055, 1.1, paint, sgn * 0.3, roofY + 0.01, roofZ);
+        B(0.04, 0.3, 0.5, blackTrim, sgn * (hw + 0.005), 0.66, -0.72, 0.1);
+        B(0.3, 0.025, 0.4, blackTrim, sgn * 0.44, hoodY(1.5), 1.5, -0.07, sgn * 0.15);
+      });
+      tailLamps(0.4, 0.09, 0.56, T.tailY); calipers(redMat);
+      break;
+    case "yaris": /* huge full-width grille, carbon roof, roof spoiler,
+                     bulging rear haunches */
+      grille(1.46, 0.5, 0.42); meshBars(1.36, 0.42, 5, 0.09);
+      [-1, 1].forEach(function (sgn) {
+        B(0.13, 0.42, 0.09, blackTrim, sgn * 0.84, 0.44, fz - 0.14, 0, -sgn * 0.3);
+        B(0.09, 0.3, 0.85, paint, sgn * (hw + 0.02), 0.72, T.wheelR);
+      });
+      B(1.02, 0.03, 1.15, carbon, 0, roofY + 0.015, roofZ);
+      B(1.16, 0.05, 0.36, paint, 0, T.cabin[1][3] + 0.04, T.cabin[0][0] + 0.02, -0.28);
+      tailLamps(0.42, 0.12, 0.54, T.tailY);
+      break;
+    case "landcruiser": /* 300 GR SPORT: TOYOTA-letter grille, black
+                            arch cladding and bumpers, roof rails */
+      grille(1.38, 0.52, 0.74);
+      if (fine) for (var li = -3; li <= 3; li++)
+        B(0.05, 0.44, 0.03, carbon, li * 0.18, 0.74, fz + 0.025, 0.1);
+      B(0.72, 0.13, 0.035, blackTrim, 0, 0.82, fz + 0.045, 0.1);
+      B(0.62, 0.045, 0.02, chrome, 0, 0.82, fz + 0.065, 0.1);
+      B(1.5, 0.2, 0.1, blackTrim, 0, 0.34, fz - 0.04, 0.08);
+      B(0.9, 0.16, 0.06, chrome, 0, 0.24, fz + 0.02, 0.3);
+      archFlares(blackTrim); roofRails();
+      [-1, 1].forEach(function (sgn) {
+        B(0.06, 0.24, 2.2, blackTrim, sgn * (hw + 0.005), 0.34, 0);
+        B(0.18, 0.44, 0.06, tailMat, sgn * 0.8, T.tailY, rz - 0.03);
+      });
+      break;
+    case "nsx": /* jewel-eye LED row, floating C-pillar with a real tunnel
+                   gap behind the door, hood vent */
+      grille(1.3, 0.34, 0.4); meshBars(1.2, 0.4, 3, 0.09);
+      B(1.1, 0.05, 0.03, chrome, 0, 0.62, fz + 0.01, 0.1);
+      B(0.52, 0.03, 0.38, blackTrim, 0, hoodY(1.6), 1.6, -0.08);
+      [-1, 1].forEach(function (sgn) {
+        if (fine) for (var ji = 0; ji < 6; ji++)
+          Disc(0.028, drlMat, sgn * (0.42 + ji * 0.075), T.lightY + 0.02, fz - 0.13, 0, sgn * 0.3);
+        /* the tunnel: dark void, then the body-colour pillar floating
+           in front of it, air passing underneath */
+        B(0.05, 0.46, 0.6, blackTrim, sgn * (hw + 0.005), 0.8, -0.92);
+        B(0.055, 0.52, 0.13, paint, sgn * (hw + 0.02), 0.88, -0.66, 0.45);
+        B(0.16, 0.34, 0.09, blackTrim, sgn * 0.82, 0.42, fz - 0.16, 0.1, -sgn * 0.35);
+      });
+      calipers(redMat);
+      break;
+    case "civic": /* FL5: big bonnet heat-extractor vent, honeycomb grille,
+                     tall GT wing, centre triple exhaust */
+      B(0.64, 0.035, 0.52, blackTrim, 0, hoodY(1.32) + 0.012, 1.32, -0.06);
+      if (fine) for (var ci = -1; ci <= 1; ci++)
+        B(0.56, 0.02, 0.05, carbon, 0, hoodY(1.32) + 0.035, 1.32 + ci * 0.15, -0.06);
+      grille(1.22, 0.24, 0.6); meshBars(1.12, 0.6, 3, 0.07);
+      B(1.3, 0.3, 0.09, blackTrim, 0, 0.34, fz - 0.05, 0.12);
+      B(0.12, 0.06, 0.03, redMat, 0.4, 0.6, fz + 0.03);
+      if (!opts.race) {
+        [-0.52, 0.52].forEach(function (x) {
+          B(0.07, 0.5, 0.3, carbon, x, 1.18, rz + 0.3, 0.16);
+        });
+        B(1.74, 0.055, 0.44, carbon, 0, 1.45, rz + 0.22, -0.15);
+        [-0.87, 0.87].forEach(function (x) { B(0.04, 0.26, 0.5, carbon, x, 1.43, rz + 0.22); });
+      }
+      tailLamps(0.46, 0.11, 0.54, T.tailY); calipers(redMat);
+      break;
+    case "s2000": /* open roadster: windscreen only, roll hoops behind the
+                     seats, oval intake, round lamps */
+      B(1.28, 0.58, 0.04, glass, 0, 1.06, 0.7, -0.55);
+      B(1.32, 0.06, 0.07, paint, 0, 1.3, 0.55, -0.55);
+      [-1, 1].forEach(function (sgn) {
+        B(0.06, 0.6, 0.06, paint, sgn * 0.64, 1.06, 0.7, -0.55);
+        var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.035, 8, 18, Math.PI), blackTrim);
+        hoop.position.set(sgn * 0.36, 1.02, -0.62); car.add(hoop);
+        Disc(0.09, headMat, sgn * 0.62, T.lightY + 0.02, fz - 0.16, 0, sgn * 0.25);
+        Disc(0.055, amberMat, sgn * 0.42, T.lightY, fz - 0.1);
+      });
+      B(1.34, 0.1, 0.75, paint, 0, 0.92, -0.95, 0.05);
+      grille(1.02, 0.27, 0.4);
+      roundTails([-0.62, -0.42, 0.42, 0.62], T.tailY, 0.075);
+      break;
+    case "gtr": /* R35: horseshoe grille, fender outlet with badge, bonnet
+                   vents, four round tail lamps, pedestal wing */
+      grille(1.08, 0.44, 0.46); meshBars(0.98, 0.42, 3, 0.1);
+      B(0.16, 0.09, 0.03, redMat, 0, 0.62, fz + 0.03);
+      [-1, 1].forEach(function (sgn) {
+        B(0.34, 0.025, 0.42, blackTrim, sgn * 0.42, hoodY(1.45), 1.45, -0.07, sgn * 0.12);
+        B(0.045, 0.36, 0.11, blackTrim, sgn * (hw + 0.008), 0.68, T.wheelF - 0.62);
+        B(0.03, 0.07, 0.07, redMat, sgn * (hw + 0.03), 0.78, T.wheelF - 0.62);
+        B(0.18, 0.3, 0.09, blackTrim, sgn * 0.8, 0.42, fz - 0.14, 0.1, -sgn * 0.3);
+        if (fine) for (var gi = 0; gi < 4; gi++)
+          Disc(0.024, drlMat, sgn * (0.72 + gi * 0.06), 0.52, fz - 0.1, 0, sgn * 0.3);
+      });
+      roundTails([-0.68, -0.44, 0.44, 0.68], T.tailY, 0.105);
+      calipers(yellowMat);
+      break;
+    case "fairladyz": /* RZ34: two-tier rectangular grille, half-moon DRLs,
+                          silver katana roof moulding, round Z badge */
+      grille(1.16, 0.2, 0.56); grille(1.16, 0.24, 0.32);
+      B(1.16, 0.045, 0.03, chrome, 0, 0.45, fz + 0.02, 0.1);
+      meshBars(1.06, 0.56, 2, 0.08); meshBars(1.06, 0.32, 2, 0.09);
+      [-1, 1].forEach(function (sgn) {
+        B(0.44, 0.035, 0.04, drlMat, sgn * 0.58, T.lightY + 0.07, fz - 0.14, 0, -sgn * 0.35, sgn * 0.12);
+        B(0.44, 0.035, 0.04, drlMat, sgn * 0.58, T.lightY - 0.05, fz - 0.14, 0, -sgn * 0.35, -sgn * 0.12);
+        B(0.04, 0.04, 1.55, chrome, sgn * 0.63, roofY - 0.1, -0.12, 0.1);
+        Disc(0.07, chrome, sgn * (hw - 0.12), 0.98, -1.02, 0, sgn * Math.PI / 2);
+      });
+      tailLamps(0.46, 0.1, 0.54, T.tailY);
+      break;
+    case "skyline": /* 400R: V-motion chrome grille frame, mesh insert,
+                        no NISMO red line */
+      grille(1.06, 0.44, 0.56); meshBars(0.96, 0.56, 4, 0.09);
+      [-1, 1].forEach(function (sgn) {
+        B(0.05, 0.5, 0.04, chrome, sgn * 0.3, 0.56, fz + 0.03, 0.1, 0, sgn * 0.55);
+        B(0.2, 0.26, 0.09, blackTrim, sgn * 0.78, 0.4, fz - 0.14, 0.1, -sgn * 0.3);
+      });
+      B(1.06, 0.05, 0.04, chrome, 0, 0.79, fz + 0.01, 0.1);
+      Disc(0.07, chrome, 0, 0.62, fz + 0.045);
+      B(1.24, 0.2, 0.09, blackTrim, 0, 0.3, fz - 0.05, 0.12);
+      tailLamps(0.44, 0.11, 0.55, T.tailY);
+      break;
+    case "wrx": /* VAB late: bonnet scoop, hexagonal grille, fender
+                   garnish, yellow Brembos, big wing, quad exhaust */
+      B(0.6, 0.13, 0.56, paint, 0, hoodY(1.22) + 0.05, 1.22, -0.05);
+      B(0.52, 0.08, 0.06, blackTrim, 0, hoodY(1.22) + 0.05, 1.52, -0.05);
+      grille(1.14, 0.3, 0.58); meshBars(1.04, 0.58, 3, 0.08);
+      Disc(0.075, blueMat, 0, 0.62, fz + 0.03);
+      B(1.34, 0.3, 0.09, blackTrim, 0, 0.34, fz - 0.05, 0.12);
+      [-1, 1].forEach(function (sgn) {
+        B(0.045, 0.2, 0.34, blackTrim, sgn * (hw + 0.008), 0.72, T.wheelF - 0.66, 0.1);
+        B(0.2, 0.3, 0.09, blackTrim, sgn * 0.79, 0.42, fz - 0.14, 0.1, -sgn * 0.3);
+      });
+      tailLamps(0.44, 0.12, 0.55, T.tailY); calipers(yellowMat);
+      break;
+    case "levorg": /* VN: bonnet scoop (every Levorg is a turbo), hexagonal
+                      grille with chrome wing, angular arch trim, roof rails */
+      B(0.56, 0.11, 0.5, paint, 0, hoodY(1.3) + 0.045, 1.3, -0.05);
+      B(0.48, 0.07, 0.06, blackTrim, 0, hoodY(1.3) + 0.045, 1.57, -0.05);
+      grille(1.16, 0.3, 0.58);
+      B(1.0, 0.05, 0.03, chrome, 0, 0.66, fz + 0.03, 0.1);
+      Disc(0.075, blueMat, 0, 0.6, fz + 0.04);
+      B(1.3, 0.24, 0.09, blackTrim, 0, 0.34, fz - 0.05, 0.12);
+      archFlares(blackTrim); roofRails();
+      tailLamps(0.46, 0.12, 0.54, T.tailY);
+      B(0.4, 0.025, 0.03, blackTrim, 0.2, 1.18, rz + 0.28, 0.5, 0, 0.2);
+      break;
+    case "evo": /* Evo X: three bonnet holes, shark-mouth grille, fender
+                   outlet, huge rear wing */
+      B(0.44, 0.035, 0.52, blackTrim, 0, hoodY(1.34) + 0.01, 1.34, -0.06);
+      [-1, 1].forEach(function (sgn) {
+        B(0.3, 0.035, 0.44, blackTrim, sgn * 0.5, hoodY(1.28) + 0.01, 1.28, -0.06, sgn * 0.18);
+        B(0.045, 0.34, 0.14, blackTrim, sgn * (hw + 0.008), 0.66, T.wheelF - 0.62);
+        B(0.2, 0.28, 0.09, blackTrim, sgn * 0.79, 0.42, fz - 0.14, 0.1, -sgn * 0.3);
+      });
+      grille(1.16, 0.46, 0.46); meshBars(1.06, 0.44, 3, 0.11);
+      B(0.14, 0.12, 0.03, redMat, 0, 0.64, fz + 0.03, 0, 0, Math.PI / 4);
+      tailLamps(0.44, 0.12, 0.55, T.tailY); calipers(redMat);
+      break;
+    case "sf90": /* boomerang (C-shaped) headlamps, centre bonnet duct,
+                    side intake, yellow fender shields */
+      grille(1.34, 0.3, 0.38);
+      B(0.17, 0.035, 0.72, blackTrim, 0, hoodY(1.52), 1.52, -0.08);
+      [-1, 1].forEach(function (sgn) {
+        B(0.46, 0.04, 0.05, drlMat, sgn * 0.58, T.lightY + 0.06, fz - 0.16, 0, -sgn * 0.35);
+        B(0.04, 0.2, 0.05, drlMat, sgn * 0.8, T.lightY - 0.03, fz - 0.26, 0, -sgn * 0.35);
+        B(0.05, 0.34, 0.62, blackTrim, sgn * (hw + 0.008), 0.74, -0.95, 0.08);
+      });
+      shield(yellowMat); calipers(yellowMat);
+      break;
+    case "ferrari812": /* bonnet air outlets by the lamps, wide grille,
+                           quad round tail lamps, shields */
+      grille(1.3, 0.34, 0.4); meshBars(1.2, 0.4, 3, 0.09);
+      [-1, 1].forEach(function (sgn) {
+        B(0.3, 0.03, 0.46, blackTrim, sgn * 0.44, hoodY(1.42), 1.42, -0.07, sgn * 0.14);
+        B(0.04, 0.22, 0.4, blackTrim, sgn * (hw + 0.005), 0.66, T.wheelF - 0.68, 0.12);
+      });
+      shield(yellowMat);
+      roundTails([-0.66, -0.42, 0.42, 0.66], T.tailY, 0.095);
+      calipers(redMat);
+      break;
+    case "f40": /* pop-up lamp lids, NACA ducts, side NACA intakes, black
+                   waist groove, tall rear wing, triple round tails */
+      [-1, 1].forEach(function (sgn) {
+        B(0.48, 0.025, 0.54, blackTrim, sgn * 0.56, hoodY(1.72), 1.72, -0.13);
+        B(0.44, 0.035, 0.5, paint, sgn * 0.56, hoodY(1.72) + 0.018, 1.72, -0.13);
+        B(0.42, 0.17, 0.06, headMat, sgn * 0.6, 0.5, fz - 0.06, 0.1, -sgn * 0.15);
+        B(0.2, 0.03, 0.34, blackTrim, sgn * 0.3, hoodY(1.15), 1.15, -0.06, sgn * 0.2);
+        B(0.2, 0.03, 0.3, blackTrim, sgn * 0.62, hoodY(1.05), 1.05, -0.06, sgn * 0.2);
+        B(0.045, 0.2, 0.55, blackTrim, sgn * (hw + 0.008), 0.78, -0.85);
+        B(0.045, 0.16, 0.45, blackTrim, sgn * (hw + 0.008), 0.5, -0.85);
+        B(0.025, 0.04, 3.7, blackTrim, sgn * (hw + 0.005), 0.6, 0);
+      });
+      grille(1.15, 0.26, 0.38);
+      B(1.52, 0.36, 0.05, blackTrim, 0, 0.72, rz - 0.02);
+      roundTails([-0.62, -0.38, 0.38, 0.62], 0.76, 0.09);
+      shield(yellowMat);
+      break;
+    case "revuelto": /* Y-shaped DRLs, huge Y side intake, high centre
+                         exhausts */
+      grille(1.36, 0.32, 0.38);
+      [-1, 1].forEach(function (sgn) {
+        B(0.5, 0.04, 0.05, drlMat, sgn * 0.56, T.lightY + 0.04, fz - 0.16, 0, -sgn * 0.35, sgn * 0.3);
+        B(0.34, 0.04, 0.05, drlMat, sgn * 0.66, T.lightY - 0.08, fz - 0.2, 0, -sgn * 0.35, -sgn * 0.55);
+        B(0.05, 0.52, 0.78, blackTrim, sgn * (hw + 0.008), 0.72, -0.92);
+        B(0.055, 0.09, 0.85, paint, sgn * (hw + 0.02), 0.72, -0.92, 0.55);
+      });
+      exhaustPipe(-0.24, 0.8, 0.065); exhaustPipe(0.24, 0.8, 0.065);
+      calipers(yellowMat);
+      break;
+    case "huracan": /* STO: roof snorkel, shark fin, bonnet ducts, fender
+                       louvres, cofango nose, centre exhausts */
+      grille(1.4, 0.34, 0.38);
+      B(0.36, 0.17, 0.74, carbon, 0, roofY + 0.09, -0.28);
+      B(0.3, 0.12, 0.06, blackTrim, 0, roofY + 0.09, 0.1);
+      B(0.035, 0.36, 1.15, carbon, 0, roofY + 0.1, -1.08, -0.16);
+      [-1, 1].forEach(function (sgn) {
+        B(0.44, 0.035, 0.62, blackTrim, sgn * 0.42, hoodY(1.42), 1.42, -0.07, sgn * 0.1);
+        if (fine) for (var hi = 0; hi < 4; hi++)
+          B(0.3, 0.02, 0.055, blackTrim, sgn * 0.74, hoodY(T.wheelF) + 0.055,
+            T.wheelF - 0.24 + hi * 0.16, -0.05);
+        B(0.05, 0.36, 0.6, blackTrim, sgn * (hw + 0.008), 0.72, -0.95, 0.06);
+      });
+      exhaustPipe(-0.22, 0.72, 0.065); exhaustPipe(0.22, 0.72, 0.065);
+      calipers(yellowMat);
+      break;
+    case "urus": /* hexagonal grille with Y bar, hexagonal wheel arches,
+                    Y tail lamps, roof spoiler */
+      grille(1.42, 0.46, 0.62); meshBars(1.32, 0.6, 3, 0.12);
+      B(0.06, 0.34, 0.04, chrome, 0, 0.52, fz + 0.03, 0.1);
+      [-1, 1].forEach(function (sgn) {
+        B(0.05, 0.36, 0.04, chrome, sgn * 0.22, 0.72, fz + 0.03, 0.1, 0, sgn * 0.7);
+        [T.wheelF, T.wheelR].forEach(function (wz) {
+          B(0.08, 0.15, 0.72, blackTrim, sgn * (hw + 0.015), 0.84, wz);
+          B(0.08, 0.42, 0.14, blackTrim, sgn * (hw + 0.015), 0.62, wz + 0.42, 0.5);
+          B(0.08, 0.42, 0.14, blackTrim, sgn * (hw + 0.015), 0.62, wz - 0.42, -0.5);
+        });
+        B(0.42, 0.09, 0.06, tailMat, sgn * 0.56, T.tailY, rz - 0.03);
+        B(0.2, 0.05, 0.05, tailMat, sgn * 0.66, T.tailY - 0.1, rz - 0.03, 0, 0, sgn * 0.6);
+      });
+      B(1.2, 0.05, 0.34, carbon, 0, T.cabin[1][3] + 0.05, T.cabin[0][0] + 0.05, -0.25);
+      calipers(yellowMat);
+      break;
+    case "chiron": /* Super Sport: horseshoe grille, four LED dots a side,
+                      nine air holes over each front wing, C-line, centre
+                      exhaust */
+      Disc(0.27, blackTrim, 0, 0.52, fz - 0.02);
+      var shoe = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.04, 10, 28), chrome);
+      shoe.position.set(0, 0.52, fz - 0.01); shoe.scale.set(1, 1.22, 1); car.add(shoe);
+      Disc(0.055, redMat, 0, 0.62, fz + 0.03);
+      grille(1.44, 0.3, 0.32);
+      [-1, 1].forEach(function (sgn) {
+        if (fine) for (var qi = 0; qi < 4; qi++)
+          Disc(0.042, headMat, sgn * (0.5 + qi * 0.13), T.lightY, fz - 0.14, 0, sgn * 0.2);
+        for (var ni = 0; ni < 9; ni++) {
+          var nz = T.wheelF - 0.36 + ni * 0.09;
+          Disc(0.032, blackTrim, sgn * 0.74, hoodY(nz) + 0.075, nz, -Math.PI / 2 + 0.15);
+        }
+        var cline = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.028, 8, 26, Math.PI * 1.15), chrome);
+        cline.position.set(sgn * (hw + 0.015), 0.78, -0.55);
+        cline.rotation.set(0, sgn * Math.PI / 2, sgn > 0 ? 2.4 : 0.75);
+        car.add(cline);
+      });
+      exhaustPipe(-0.17, 0.42, 0.07); exhaustPipe(0.17, 0.42, 0.07);
+      break;
+    case "veyron": /* twin silver roof scoops, horseshoe grille, two-tone
+                      bonnet, centre exhaust */
+      B(1.02, 0.025, 1.7, carbon, 0, hoodY(1.15) + 0.02, 1.15, -0.07);
+      Disc(0.24, blackTrim, 0, 0.5, fz - 0.02);
+      var shoe2 = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 10, 28), chrome);
+      shoe2.position.set(0, 0.5, fz - 0.01); shoe2.scale.set(1, 1.25, 1); car.add(shoe2);
+      Disc(0.05, redMat, 0, 0.6, fz + 0.03);
+      [-1, 1].forEach(function (sgn) {
+        B(0.17, 0.15, 0.88, chrome, sgn * 0.31, roofY + 0.05, -0.78, 0.06);
+        B(0.13, 0.1, 0.06, blackTrim, sgn * 0.31, roofY + 0.05, -0.33, 0.06);
+        B(0.04, 0.3, 0.55, blackTrim, sgn * (hw + 0.005), 0.7, -0.9, 0.08);
+      });
+      exhaustPipe(0, 0.44, 0.085);
+      break;
+    case "bolide": /* X-shaped lamps front and rear, roof scoop and fin,
+                      fender louvres, huge wing, centre exhaust */
+      grille(1.46, 0.34, 0.36);
+      B(0.42, 0.19, 0.82, carbon, 0, roofY + 0.1, -0.24);
+      B(0.34, 0.13, 0.06, blackTrim, 0, roofY + 0.1, 0.18);
+      B(0.035, 0.4, 1.2, carbon, 0, roofY + 0.11, -1.12, -0.15);
+      [-1, 1].forEach(function (sgn) {
+        B(0.52, 0.045, 0.05, drlMat, sgn * 0.58, T.lightY, fz - 0.18, 0, -sgn * 0.3, sgn * 0.62);
+        B(0.52, 0.045, 0.05, drlMat, sgn * 0.58, T.lightY, fz - 0.18, 0, -sgn * 0.3, -sgn * 0.62);
+        B(0.44, 0.04, 0.05, tailMat, sgn * 0.58, T.tailY, rz - 0.05, 0, 0, sgn * 0.6);
+        B(0.44, 0.04, 0.05, tailMat, sgn * 0.58, T.tailY, rz - 0.05, 0, 0, -sgn * 0.6);
+        if (fine) for (var bi = 0; bi < 4; bi++)
+          B(0.32, 0.02, 0.055, blackTrim, sgn * 0.76, hoodY(T.wheelF) + 0.055,
+            T.wheelF - 0.24 + bi * 0.16, -0.05);
+        B(0.05, 0.4, 0.7, blackTrim, sgn * (hw + 0.008), 0.7, -0.95, 0.06);
+        B(0.36, 0.035, 0.3, carbon, sgn * (hw - 0.04), 0.3, fz - 0.34, 0, 0, -sgn * 0.3);
+      });
+      exhaustPipe(-0.18, 0.62, 0.06); exhaustPipe(0.18, 0.62, 0.06);
+      break;
+    case "jeep": /* seven-slot grille, round lamps, boxy arch flares,
+                    roof rails, square tail lamps */
+      grille(1.24, 0.44, 0.72);
+      if (fine) for (var si2 = -3; si2 <= 3; si2++)
+        B(0.07, 0.36, 0.03, chrome, si2 * 0.15, 0.72, fz + 0.03, 0.1);
+      [-1, 1].forEach(function (sgn) {
+        Disc(0.11, headMat, sgn * 0.72, 0.78, fz - 0.08, 0, sgn * 0.15);
+        B(0.3, 0.025, 0.42, blackTrim, sgn * 0.42, hoodY(1.4), 1.4, -0.06);
+        B(0.2, 0.3, 0.06, tailMat, sgn * 0.8, T.tailY, rz - 0.03);
+      });
+      archFlares(blackTrim); roofRails();
+      break;
+    case "lfa": /* slim slit above the badge, huge intake ahead of the rear
+                   wheel, triangular triple exhaust */
+      B(0.72, 0.055, 0.06, blackTrim, 0, 0.68, fz - 0.06, 0.15);
+      grille(1.24, 0.32, 0.38);
+      [-1, 1].forEach(function (sgn) {
+        B(0.05, 0.44, 0.72, blackTrim, sgn * (hw + 0.008), 0.76, -0.98, 0.05);
+        B(0.3, 0.03, 0.4, blackTrim, sgn * 0.46, hoodY(1.3), 1.3, -0.06, sgn * 0.15);
+      });
+      exhaustPipe(-0.19, 0.4, 0.06); exhaustPipe(0.19, 0.4, 0.06);
+      exhaustPipe(0, 0.56, 0.06);
+      tailLamps(0.42, 0.1, 0.56, T.tailY);
+      break;
+    /* ---------- general traffic ---------- */
+    case "kei": /* tall narrow kei wagon: small grille, upright lamps,
+                   sliding-door rail, steel wheels */
+      grille(0.78, 0.2, 0.62);
+      B(0.9, 0.18, 0.08, blackTrim, 0, 0.36, fz - 0.04, 0.1);
+      [-1, 1].forEach(function (sgn) {
+        B(0.24, 0.3, 0.07, headMat, sgn * 0.62, 0.82, fz - 0.12, 0, -sgn * 0.2);
+        B(0.03, 0.035, 1.7, blackTrim, sgn * (hw + 0.005), 0.98, -0.5);
+        B(0.15, 0.5, 0.06, tailMat, sgn * 0.72, 1.0, rz - 0.03);
+      });
+      break;
+    case "compact": /* compact hatchback */
+      grille(0.95, 0.2, 0.56);
+      B(0.5, 0.045, 0.03, chrome, 0, 0.62, fz + 0.02, 0.1);
+      B(1.15, 0.2, 0.08, blackTrim, 0, 0.34, fz - 0.05, 0.12);
+      tailLamps(0.36, 0.14, 0.58, T.tailY);
+      B(0.9, 0.04, 0.3, paint, 0, T.cabin[1][3] + 0.03, T.cabin[0][0] + 0.05, -0.25);
+      break;
+    case "sedanT": /* ordinary sedan */
+      grille(1.05, 0.26, 0.58);
+      B(0.9, 0.05, 0.03, chrome, 0, 0.64, fz + 0.02, 0.1);
+      Disc(0.06, chrome, 0, 0.6, fz + 0.035);
+      B(1.2, 0.2, 0.08, blackTrim, 0, 0.34, fz - 0.05, 0.12);
+      tailLamps(0.42, 0.12, 0.56, T.tailY);
+      break;
+    case "suvT": /* family SUV: roof rails, black cladding */
+      grille(1.2, 0.34, 0.7);
+      B(1.0, 0.06, 0.03, chrome, 0, 0.78, fz + 0.02, 0.1);
+      B(1.34, 0.22, 0.09, blackTrim, 0, 0.36, fz - 0.04, 0.1);
+      archFlares(blackTrim); roofRails();
+      [-1, 1].forEach(function (sgn) {
+        B(0.06, 0.22, 2.1, blackTrim, sgn * (hw + 0.005), 0.32, 0);
+        B(0.18, 0.4, 0.06, tailMat, sgn * 0.8, T.tailY, rz - 0.03);
+      });
+      break;
+    case "minivan": /* sliding doors with rails, big glass, vertical tails */
+      grille(1.15, 0.24, 0.66);
+      B(0.95, 0.06, 0.03, chrome, 0, 0.74, fz + 0.02, 0.1);
+      B(1.28, 0.22, 0.09, blackTrim, 0, 0.36, fz - 0.04, 0.1);
+      [-1, 1].forEach(function (sgn) {
+        B(0.03, 0.04, 2.0, blackTrim, sgn * (hw + 0.005), 1.02, -0.55);
+        B(0.025, 0.72, 0.03, blackTrim, sgn * (hw + 0.005), 0.72, 0.42);
+        B(0.16, 0.56, 0.06, tailMat, sgn * 0.82, 1.08, rz - 0.03);
+      });
+      break;
+    case "wagonT": /* estate car with roof rails */
+      grille(1.08, 0.26, 0.58);
+      B(0.9, 0.05, 0.03, chrome, 0, 0.64, fz + 0.02, 0.1);
+      B(1.22, 0.2, 0.08, blackTrim, 0, 0.34, fz - 0.05, 0.12);
+      roofRails();
+      tailLamps(0.44, 0.13, 0.55, T.tailY);
+      break;
+    }
+  })();
 
   mergeStaticParts(car, [tailMat, indMatL, indMatR]);
   if (opts.lenScale || opts.widScale) {
@@ -6882,87 +7475,250 @@ function makeCar(typeName, colorHex, opts) {
   return car;
 }
 
-/* truck + van for general traffic */
-function makeTruck(colorHex, label) {
+/* Trucks and vans for general traffic, modelled on Japanese expressway
+   traffic: cab-over cabs with steps, big mirrors and an under-mirror,
+   wing/box bodies with rear doors, flatbeds with loads, tankers, buses.
+   No licence plates. Variants: large (wing body), medium (box),
+   small (2t box), flat (flatbed), tanker, bus. */
+function makeTruck(colorHex, label, variant) {
+  variant = variant || "large";
+  var spec = {
+    large:  { len: 9.8, wid: 2.5, cabTop: 2.92, bodyTop: 3.42, wheelR: 0.5,
+              axles: [3.55, -2.45, -3.7] },
+    medium: { len: 7.6, wid: 2.3, cabTop: 2.62, bodyTop: 3.08, wheelR: 0.44,
+              axles: [2.55, -2.15] },
+    small:  { len: 6.0, wid: 2.0, cabTop: 2.28, bodyTop: 2.72, wheelR: 0.38,
+              axles: [1.95, -1.7] },
+    flat:   { len: 8.8, wid: 2.45, cabTop: 2.85, bodyTop: 2.7, wheelR: 0.5,
+              axles: [3.2, -2.3, -3.5] },
+    tanker: { len: 9.2, wid: 2.45, cabTop: 2.9, bodyTop: 3.05, wheelR: 0.5,
+              axles: [3.35, -2.3, -3.55] },
+    bus:    { len: 9.4, wid: 2.5, cabTop: 3.08, bodyTop: 3.08, wheelR: 0.5,
+              axles: [3.1, -2.9] }
+  }[variant];
   var g = new THREE.Group();
   var cabPaint = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.4, metalness: 0.15, clearcoat: 0.7, envMapIntensity: 1 });
   var dark = new THREE.MeshStandardMaterial({ color: 0x1c1f24, roughness: 0.8 });
-  var cab = roundedBox(2.34, 2.3, 2.0, 0.14, cabPaint);
-  cab.position.set(0, 1.72, 3.7); cab.castShadow = true; g.add(cab);
-  var shield = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.05),
-    new THREE.MeshPhysicalMaterial({ color: 0x16202e, roughness: 0.08, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.5 }));
-  shield.position.set(0, 2.28, 4.72); shield.rotation.x = -0.1; g.add(shield);
-  var grille = roundedBox(1.9, 0.62, 0.1, 0.04, dark);
-  grille.position.set(0, 1.06, 4.72); g.add(grille);
-  [-0.82, 0.82].forEach(function (x) {
-    var lamp = roundedBox(0.42, 0.24, 0.08, 0.03,
-      new THREE.MeshStandardMaterial({ color: 0xfff2d4, emissive: 0xffe9bb, emissiveIntensity: 2.2 }));
-    lamp.position.set(x, 1.06, 4.76); g.add(lamp);
-    var mir = roundedBox(0.08, 0.5, 0.24, 0.03, dark);
-    mir.position.set(x * 1.55, 2.3, 4.45); g.add(mir);
+  var steel = new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: 0.45, metalness: 0.8 });
+  var glassM = new THREE.MeshPhysicalMaterial({ color: 0x16202e, roughness: 0.08, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.5 });
+  var lampM = new THREE.MeshStandardMaterial({ color: 0xfff2d4, emissive: 0xffe9bb, emissiveIntensity: 2.2 });
+  var tailM = new THREE.MeshStandardMaterial({ color: 0x8f0f16, emissive: 0xff1e28, emissiveIntensity: 1.8 });
+  var amberM = new THREE.MeshStandardMaterial({ color: 0x7a4a08, emissive: 0xffa018, emissiveIntensity: 0.7 });
+  var whiteM = new THREE.MeshStandardMaterial({ color: 0xe8ebee, roughness: 0.55 });
+  var frontZ = spec.len / 2, rearZ = -spec.len / 2, hw = spec.wid / 2;
+  function B(w, h, d, mat, x, y, z, rx, ry, rzz) {
+    var m = roundedBox(w, h, d, Math.min(0.05, h * 0.35), mat);
+    m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rzz || 0);
+    m.castShadow = true; g.add(m); return m;
+  }
+  /* chassis + underbody gear shared by every variant */
+  B(spec.wid * 0.72, 0.34, spec.len * 0.92, dark, 0, 0.62, -0.2);
+  var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.5, 16), steel);
+  tank.rotation.x = Math.PI / 2; tank.position.set(hw - 0.34, 0.55, frontZ - 2.6);
+  g.add(tank);
+  B(0.5, 0.42, 0.9, dark, -(hw - 0.32), 0.55, frontZ - 2.6); /* battery box */
+  [-1, 1].forEach(function (sgn) {
+    B(0.05, 0.3, spec.len * 0.42, steel, sgn * (hw - 0.06), 0.62, -0.7); /* side guard */
+    if (!isSoftwareRenderer) for (var mi = 0; mi < 3; mi++)
+      B(0.04, 0.09, 0.16, amberM, sgn * (hw + 0.01), 0.95, frontZ - 2.2 - mi * 2.1);
   });
-  var sideTex = canvasTex(1024, 384, function (c, w, h) {
-    c.fillStyle = "#eef1f3"; c.fillRect(0, 0, w, h);
-    c.fillStyle = "#0a7a44"; c.fillRect(0, h - 92, w, 92);
-    c.fillStyle = "#17352a"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = "800 128px " + FONT; c.fillText(label, w / 2, h / 2 - 26);
-    c.fillStyle = "rgba(30,40,50,.25)";
-    for (var x = 0; x < w; x += 128) c.fillRect(x, 0, 3, h);
+  /* rear underrun bar + mudflaps */
+  B(spec.wid * 0.92, 0.16, 0.08, steel, 0, 0.42, rearZ - 0.04);
+  spec.axles.slice(1).forEach(function (az) {
+    [-1, 1].forEach(function (sgn) {
+      B(0.52, 0.55, 0.05, dark, sgn * (hw - 0.28), 0.42, az - spec.wheelR - 0.12);
+    });
   });
-  var boxMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.55 });
-  var plainMat = new THREE.MeshStandardMaterial({ color: 0xe4e8ea, roughness: 0.6 });
-  var trailer = new THREE.Mesh(new THREE.BoxGeometry(2.48, 2.66, 7.0),
-    [boxMat, boxMat, plainMat, dark, plainMat, plainMat]);
-  trailer.position.set(0, 2.06, -0.9); trailer.castShadow = true; g.add(trailer);
-  [-0.95, 0.95].forEach(function (x) {
-    var tl = roundedBox(0.34, 0.2, 0.08, 0.03,
-      new THREE.MeshStandardMaterial({ color: 0x8f0f16, emissive: 0xff1e28, emissiveIntensity: 1.8 }));
-    tl.position.set(x, 0.82, -4.44); g.add(tl);
-  });
+
+  if (variant === "bus") {
+    var busBody = B(spec.wid, 2.5, spec.len - 0.3, cabPaint, 0, 1.83, -0.05);
+    busBody.castShadow = true;
+    B(spec.wid * 0.88, 1.05, 0.06, glassM, 0, 2.28, frontZ - 0.12, -0.06);
+    B(1.15, 0.3, 0.05, dark, 0, 2.92, frontZ - 0.1); /* destination display */
+    B(1.0, 0.16, 0.02, amberM, 0, 2.92, frontZ - 0.06);
+    [-1, 1].forEach(function (sgn) {
+      B(0.05, 0.85, spec.len * 0.78, glassM, sgn * (hw + 0.005), 2.3, -0.35);
+      if (!isSoftwareRenderer) for (var pi = 0; pi < 6; pi++)
+        B(0.055, 0.85, 0.09, cabPaint, sgn * (hw + 0.01), 2.3, frontZ - 1.7 - pi * 1.18);
+      B(0.46, 0.26, 0.08, lampM, sgn * (hw - 0.42), 1.02, frontZ - 0.14);
+      B(0.2, 0.52, 0.07, tailM, sgn * (hw - 0.3), 1.25, rearZ + 0.08);
+      B(0.08, 0.55, 0.26, dark, sgn * (hw + 0.22), 2.42, frontZ - 0.45);
+      B(0.2, 0.05, 0.05, dark, sgn * (hw + 0.1), 2.72, frontZ - 0.45);
+    });
+    /* entrance door (left side, behind the front wheel) */
+    B(0.04, 1.85, 0.95, glassM, -(hw + 0.01), 1.45, frontZ - 1.55);
+    B(0.045, 1.85, 0.05, dark, -(hw + 0.015), 1.45, frontZ - 1.55);
+  } else {
+    /* cab-over cab */
+    var cabDepth = variant === "small" ? 1.55 : 1.95;
+    var cabZ = frontZ - cabDepth / 2;
+    var cabH = spec.cabTop - 0.55;
+    B(spec.wid - 0.14, cabH, cabDepth, cabPaint, 0, 0.55 + cabH / 2, cabZ);
+    B(spec.wid * 0.86, cabH * 0.42, 0.06, glassM, 0, spec.cabTop - cabH * 0.26, frontZ - 0.03, -0.07);
+    [-1, 1].forEach(function (sgn) {
+      B(0.05, cabH * 0.34, cabDepth * 0.62, glassM, sgn * (hw - 0.06), spec.cabTop - cabH * 0.28, cabZ + 0.15);
+      B(0.03, 0.04, 0.3, dark, sgn * (hw - 0.04), 1.55, cabZ - 0.35); /* door handle */
+      /* two cab steps */
+      B(0.34, 0.06, 0.55, steel, sgn * (hw - 0.1), 0.78, cabZ + 0.25);
+      B(0.3, 0.06, 0.5, steel, sgn * (hw - 0.08), 0.45, cabZ + 0.25);
+      /* mirror arm + tall mirror + small wide-angle mirror */
+      B(0.3, 0.05, 0.05, dark, sgn * (hw + 0.08), spec.cabTop - 0.28, frontZ - 0.35);
+      B(0.09, 0.52, 0.26, dark, sgn * (hw + 0.24), spec.cabTop - 0.58, frontZ - 0.35);
+      B(0.08, 0.24, 0.2, dark, sgn * (hw + 0.24), spec.cabTop - 1.02, frontZ - 0.35);
+      B(0.44, 0.26, 0.09, lampM, sgn * (hw - 0.4), 1.08, frontZ - 0.02);
+      B(0.3, 0.14, 0.07, amberM, sgn * (hw - 0.42), 0.82, frontZ - 0.02);
+      B(0.5, 0.03, 0.04, dark, sgn * 0.42, spec.cabTop - cabH * 0.48, frontZ + 0.02, 0, 0, sgn * 0.12);
+    });
+    B(spec.wid * 0.62, 0.42, 0.08, dark, 0, 1.12, frontZ - 0.01); /* grille */
+    if (!isSoftwareRenderer) for (var gi2 = 0; gi2 < 3; gi2++)
+      B(spec.wid * 0.58, 0.045, 0.03, steel, 0, 0.98 + gi2 * 0.14, frontZ + 0.04);
+    B(spec.wid - 0.1, 0.3, 0.16, dark, 0, 0.58, frontZ - 0.02); /* bumper */
+    B(spec.wid * 0.8, 0.14, 0.3, cabPaint, 0, spec.cabTop + 0.02, frontZ - 0.32, 0.22); /* sun visor */
+    if (variant === "large" || variant === "tanker") {
+      /* roof air deflector */
+      B(spec.wid * 0.86, 0.06, 1.15, cabPaint, 0, spec.cabTop + 0.28, cabZ - 0.25, -0.42);
+      /* exhaust stack behind the cab */
+      var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.1, 12), steel);
+      stack.position.set(hw - 0.18, 1.9, cabZ - cabDepth / 2 - 0.16); g.add(stack);
+    }
+    var bodyFront = cabZ - cabDepth / 2 - 0.18;
+    var bodyLen = bodyFront - rearZ;
+    var bodyZ = (bodyFront + rearZ) / 2;
+    if (variant === "flat") {
+      B(spec.wid, 0.16, bodyLen, steel, 0, 1.18, bodyZ); /* bed */
+      [-1, 1].forEach(function (sgn) {
+        B(0.06, 0.42, bodyLen * 0.98, cabPaint, sgn * (hw - 0.03), 1.45, bodyZ);
+        if (!isSoftwareRenderer) for (var sti = 0; sti < 5; sti++)
+          B(0.07, 0.5, 0.08, dark, sgn * (hw - 0.03), 1.48, bodyFront - 0.5 - sti * (bodyLen - 1) / 4);
+      });
+      B(spec.wid, 0.42, 0.06, cabPaint, 0, 1.45, rearZ + 0.03);
+      /* sheeted load with straps */
+      var tarpM = new THREE.MeshStandardMaterial({ color: 0x3f6b4f, roughness: 0.85 });
+      B(spec.wid * 0.86, 1.05, bodyLen * 0.82, tarpM, 0, 1.95, bodyZ - 0.1);
+      if (!isSoftwareRenderer) for (var tri = 0; tri < 4; tri++)
+        B(spec.wid * 0.88, 1.08, 0.07, dark, 0, 1.95, bodyFront - 0.8 - tri * (bodyLen - 1.6) / 3);
+      B(0.4, 0.22, 0.08, tailM, -(hw - 0.35), 0.85, rearZ - 0.02);
+      B(0.4, 0.22, 0.08, tailM, hw - 0.35, 0.85, rearZ - 0.02);
+    } else if (variant === "tanker") {
+      var tankBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.02, 1.02, bodyLen * 0.94, 24), whiteM);
+      tankBody.rotation.x = Math.PI / 2;
+      tankBody.position.set(0, 2.02, bodyZ); tankBody.castShadow = true; g.add(tankBody);
+      [-0.32, 0, 0.32].forEach(function (f) {
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(1.03, 0.035, 8, 28), steel);
+        ring.position.set(0, 2.02, bodyZ + f * bodyLen); g.add(ring);
+      });
+      B(0.7, 0.16, bodyLen * 0.7, steel, 0, 3.06, bodyZ); /* walkway */
+      if (!isSoftwareRenderer) for (var hi2 = 0; hi2 < 3; hi2++)
+        g.add(Cyl(0.2, 0.14, steel, 0, 3.12, bodyZ - bodyLen * 0.28 + hi2 * bodyLen * 0.28, 0, 0, 0, 14));
+      [-1, 1].forEach(function (sgn) {
+        B(0.04, 0.34, bodyLen * 0.6, cabPaint, sgn * 1.03, 2.02, bodyZ);
+        B(0.4, 0.22, 0.08, tailM, sgn * (hw - 0.35), 0.85, rearZ - 0.02);
+      });
+      /* rear ladder + hazard diamond */
+      B(0.05, 1.7, 0.05, steel, -0.22, 1.7, rearZ - 0.12);
+      B(0.05, 1.7, 0.05, steel, 0.22, 1.7, rearZ - 0.12);
+      if (!isSoftwareRenderer) for (var ldi = 0; ldi < 5; ldi++)
+        B(0.44, 0.05, 0.05, steel, 0, 1.0 + ldi * 0.36, rearZ - 0.12);
+      B(0.34, 0.34, 0.03, amberM, 0.55, 1.9, rearZ - 0.1, 0, 0, Math.PI / 4);
+    } else {
+      /* wing / box body with the operator name on the side */
+      var sideTex = canvasTex(1024, 384, function (c, w, h) {
+        c.fillStyle = "#eef1f3"; c.fillRect(0, 0, w, h);
+        c.fillStyle = "#" + colorHex.toString(16).padStart(6, "0");
+        c.fillRect(0, h - 92, w, 92);
+        c.fillStyle = "#22303c"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.font = "800 124px " + FONT; c.fillText(label || "", w / 2, h / 2 - 28);
+        c.fillStyle = "rgba(30,40,50,.28)";
+        for (var x = 0; x < w; x += 128) c.fillRect(x, 0, 3, h);
+        c.fillRect(0, 10, w, 4);
+      });
+      var boxMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.55 });
+      var boxH = spec.bodyTop - 0.78;
+      var trailer = new THREE.Mesh(new THREE.BoxGeometry(spec.wid, boxH, bodyLen),
+        [boxMat, boxMat, whiteM, dark, whiteM, whiteM]);
+      trailer.position.set(0, 0.78 + boxH / 2, bodyZ);
+      trailer.castShadow = true; g.add(trailer);
+      /* rear double doors: centre seam, hinges, handles, tail lamps */
+      B(0.045, boxH * 0.94, 0.04, dark, 0, 0.78 + boxH / 2, rearZ - 0.015);
+      [-1, 1].forEach(function (sgn) {
+        if (!isSoftwareRenderer) for (var hgi = 0; hgi < 3; hgi++)
+          B(0.09, 0.16, 0.05, steel, sgn * (hw - 0.12), 1.15 + hgi * (boxH - 0.7) / 2, rearZ - 0.02);
+        B(0.05, 0.5, 0.05, steel, sgn * 0.14, 1.55, rearZ - 0.04);
+        B(0.42, 0.24, 0.08, tailM, sgn * (hw - 0.38), 0.88, rearZ - 0.03);
+        B(0.42, 0.13, 0.08, amberM, sgn * (hw - 0.38), 1.12, rearZ - 0.03);
+      });
+      B(spec.wid * 0.7, 0.14, 0.05, dark, 0, spec.bodyTop - 0.12, rearZ - 0.02);
+    }
+  }
   var wheels = [];
-  [[-1.02, 3.55], [1.02, 3.55], [-1.02, -2.5], [1.02, -2.5], [-1.02, -3.75], [1.02, -3.75]].forEach(function (wp) {
-    var w = makeWheel(0.5, 0.36, 0x8b939c, Math.sign(wp[0]));
-    w.steer.position.set(wp[0], 0.5, wp[1]);
-    w.front = wp[1] > 0;
-    g.add(w.steer); wheels.push(w);
+  spec.axles.forEach(function (az, ai) {
+    [-1, 1].forEach(function (sgn) {
+      var dual = ai > 0 && variant !== "small";
+      var w = makeWheel(spec.wheelR, dual ? 0.52 : 0.36, 0x9aa2a8, sgn, "truck");
+      w.steer.position.set(sgn * (hw - (dual ? 0.3 : 0.24)), spec.wheelR, az);
+      w.front = ai === 0;
+      g.add(w.steer); wheels.push(w);
+    });
   });
   var beamT = new THREE.Mesh(new THREE.ConeGeometry(2.7, 13, 18, 1, true),
     new THREE.MeshBasicMaterial({ color: 0xffe6b8, transparent: true, opacity: 0.04,
       depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   beamT.rotation.x = -Math.PI / 2; beamT.scale.set(1.1, 1, 0.5);
-  beamT.position.set(0, 1.0, 11.1); beamT.userData.noMerge = true; beamT.renderOrder = 3;
+  beamT.position.set(0, 1.0, frontZ + 6.4); beamT.userData.noMerge = true; beamT.renderOrder = 3;
   if (!isSoftwareRenderer) g.add(beamT);
-  var blob = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 10.2),
+  var blob = new THREE.Mesh(new THREE.PlaneGeometry(spec.wid + 0.8, spec.len + 0.6),
     new THREE.MeshBasicMaterial({ map: softTex, color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.035; blob.renderOrder = 1; blob.userData.noMerge = true; g.add(blob);
-  mergeStaticParts(g, []);
+  mergeStaticParts(g, [tailM]);
   g.rotation.order = "YXZ";
-  g.userData = { wheels: wheels, flames: [], tailMat: null };
+  g.userData = { wheels: wheels, flames: [], tailMat: tailM };
   return g;
 }
-function makeVan(colorHex) {
+function Cyl(r, len, mat, x, y, z, rx, ry, rzz, seg) {
+  var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg || 16), mat);
+  m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rzz || 0);
+  return m;
+}
+function makeVan(colorHex, variant) {
+  /* one-box van (Hiace class): short sloped nose, vertical lamps,
+     sliding-door rail, split rear doors, steel wheels */
   var g = new THREE.Group();
   var paint = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.42, metalness: 0.15, clearcoat: 0.8, envMapIntensity: 1.1 });
   var dark = new THREE.MeshStandardMaterial({ color: 0x14181f, roughness: 0.6 });
-  var body = roundedBox(1.92, 1.78, 4.9, 0.16, paint);
-  body.position.set(0, 1.22, -0.1); body.castShadow = true; g.add(body);
-  var shield = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 0.92),
-    new THREE.MeshPhysicalMaterial({ color: 0x16202e, roughness: 0.08, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.5 }));
-  shield.position.set(0, 1.52, 2.38); shield.rotation.x = -0.34; g.add(shield);
+  var glassM = new THREE.MeshPhysicalMaterial({ color: 0x16202e, roughness: 0.08, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.5 });
+  var lampM = new THREE.MeshStandardMaterial({ color: 0xfff2d4, emissive: 0xffe9bb, emissiveIntensity: 2.2 });
+  var tailM = new THREE.MeshStandardMaterial({ color: 0x8f0f16, emissive: 0xff1e28, emissiveIntensity: 1.8 });
+  function B(w, h, d, mat, x, y, z, rx, ry, rzz) {
+    var m = roundedBox(w, h, d, Math.min(0.05, h * 0.35), mat);
+    m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rzz || 0);
+    m.castShadow = true; g.add(m); return m;
+  }
+  var body = B(1.92, 1.78, 4.9, paint, 0, 1.22, -0.1);
+  body.castShadow = true;
+  B(1.66, 0.92, 0.06, glassM, 0, 1.56, 2.36, -0.34); /* windscreen */
+  B(1.3, 0.16, 0.07, dark, 0, 0.98, 2.42, -0.2); /* grille */
+  B(1.84, 0.3, 0.14, dark, 0, 0.52, 2.4); /* front bumper */
+  B(1.84, 0.28, 0.14, dark, 0, 0.52, -2.58); /* rear bumper */
   [-1, 1].forEach(function (sgn) {
-    var winBand = roundedBox(0.04, 0.58, 3.3, 0.02,
-      new THREE.MeshPhysicalMaterial({ color: 0x16202e, roughness: 0.1, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.4 }));
-    winBand.position.set(sgn * 0.97, 1.58, -0.35); g.add(winBand);
-    var lamp = roundedBox(0.44, 0.2, 0.08, 0.03,
-      new THREE.MeshStandardMaterial({ color: 0xfff2d4, emissive: 0xffe9bb, emissiveIntensity: 2.2 }));
-    lamp.position.set(sgn * 0.62, 0.82, 2.36); g.add(lamp);
-    var tl = roundedBox(0.16, 0.62, 0.07, 0.03,
-      new THREE.MeshStandardMaterial({ color: 0x8f0f16, emissive: 0xff1e28, emissiveIntensity: 1.8 }));
-    tl.position.set(sgn * 0.8, 1.15, -2.57); g.add(tl);
+    /* cab side window + (passenger version) rear window band */
+    B(0.04, 0.6, 1.05, glassM, sgn * 0.97, 1.6, 1.55);
+    if (variant === "passenger") B(0.04, 0.58, 2.5, glassM, sgn * 0.97, 1.6, -0.85);
+    else B(0.03, 0.5, 2.4, paint, sgn * 0.97, 1.55, -0.85);
+    B(0.34, 0.42, 0.08, lampM, sgn * 0.68, 0.98, 2.42, -0.15); /* vertical lamp */
+    B(0.16, 0.66, 0.07, tailM, sgn * 0.82, 1.18, -2.57);
+    B(0.03, 0.04, 1.9, dark, sgn * 0.98, 1.06, -0.6); /* sliding-door rail */
+    B(0.025, 1.15, 0.03, dark, sgn * 0.98, 1.05, 0.55); /* door shut line */
+    B(0.22, 0.05, 0.05, dark, sgn * 1.02, 1.72, 2.05);
+    B(0.08, 0.3, 0.2, dark, sgn * 1.12, 1.58, 2.05); /* mirror */
+    B(0.42, 0.4, 0.05, dark, sgn * 0.8, 0.34, -2.05); /* mudflap */
+    B(0.44, 0.025, 0.035, dark, sgn * 0.4, 1.18, 2.5, -0.34, 0, sgn * 0.1); /* wiper */
   });
+  B(0.04, 1.5, 0.04, dark, 0, 1.3, -2.57); /* rear door split */
+  B(0.5, 0.07, 0.04, dark, 0, 1.95, -2.57);
   var wheels = [];
-  [[-0.86, 1.55], [0.86, 1.55], [-0.86, -1.6], [0.86, -1.6]].forEach(function (wp) {
-    var w = makeWheel(0.34, 0.26, 0x3a3f47, Math.sign(wp[0]));
+  [[-0.84, 1.55], [0.84, 1.55], [-0.84, -1.6], [0.84, -1.6]].forEach(function (wp) {
+    var w = makeWheel(0.34, 0.26, 0x9aa2a8, Math.sign(wp[0]), "steel");
     w.steer.position.set(wp[0], 0.34, wp[1]);
     w.front = wp[1] > 0;
     g.add(w.steer); wheels.push(w);
@@ -6976,9 +7732,9 @@ function makeVan(colorHex) {
   var blob = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.6),
     new THREE.MeshBasicMaterial({ map: softTex, color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.035; blob.renderOrder = 1; blob.userData.noMerge = true; g.add(blob);
-  mergeStaticParts(g, []);
+  mergeStaticParts(g, [tailM]);
   g.rotation.order = "YXZ";
-  g.userData = { wheels: wheels, flames: [], tailMat: null };
+  g.userData = { wheels: wheels, flames: [], tailMat: tailM };
   return g;
 }
 
@@ -7007,7 +7763,7 @@ var RACE_COLORS = [0xc8101e, 0x1450c8, 0xf2b705, 0x0d6e4f, 0xe86a17, 0x5b2a9e,
   0xe86aa8, 0x101216, 0xe8eaed, 0x2e9bff, 0x8a0f1e, 0x1d4e89];
 function buildRacerMesh(r, car, colorHex) {
   var mesh = makeCar(car.type, colorHex !== null && colorHex !== undefined ? colorHex : car.color, {
-    plate: r.def.plate, rim: car.rim, shirt: r.def.shirt,
+    model: car.model, rim: car.rim, shirt: r.def.shirt,
     lenScale: car.len, widScale: car.wid, hScale: car.type === "suv" || car.type === "vanbox" ? 1 : 1,
     race: tourneyCount > 0 ? {
       number: r.raceNumber || ((r.gridIdx || 0) + 1),
@@ -7167,7 +7923,7 @@ function rebuildRacerCar(r, car, colorHex) {
   scene.add(r.mesh);
   if (typeof placeKart === "function" && r.pos) placeKart(r, 0);
 }
-/* rivals get cars of similar performance to yours, so picking a Jeep or a
+/* rivals get cars of similar performance to yours, so picking a Levorg or a
    Bugatti both still make a race; their driving traits still differ */
 function assignRivalCars() {
   var sorted = CAR_CATALOG.slice().sort(function (a, b) { return carPerf(a) - carPerf(b); });
@@ -7215,7 +7971,7 @@ function ensureFieldCars(total) {
       netS: 0, netLat: 0, netSpeed: 0, netHeading: 0, netTotal: 0, lastNetAt: 0
     };
     r.mesh = makeCar(car.type, color, {
-      plate: r.def.plate, rim: car.rim, shirt: 0x2c3e57,
+      model: car.model, rim: car.rim, shirt: 0x2c3e57,
       lenScale: car.len, widScale: car.wid,
       race: { number: 7 + i, color2: RACE_COLORS[(i * 7 + 4) % RACE_COLORS.length] }
     });
@@ -7301,54 +8057,72 @@ function updateSkidMarks() {
   if (anyAlive) skidGeo.attributes.aAlpha.needsUpdate = true;
 }
 
+/* General traffic, mixed like a real Japanese expressway: kei wagons,
+   compacts, sedans, SUVs, minivans, box vans and trucks of every size
+   (large wing body, medium/small box, flatbed, tanker) plus a bus.
+   Ordered so even the smallest traffic setting shows a good mix. */
 var TRAFFIC_DEFS = [
-  { kind: "van",   frac: 0.12, lane: 1, speed: 24.5, len: 5.0, color: 0xdfe3e6 },
-  { kind: "truck", frac: 0.30, lane: 1, speed: 23.0, len: 9.6, color: 0x2a5f9e, label: "あおば物流" },
-  { kind: "sedan", frac: 0.50, lane: 0,    speed: 26.0, len: 4.7, color: 0x3a3f47, plate: "品川 500 ら 42-19" },
-  { kind: "van",   frac: 0.585, lane: 1, speed: 25.0, len: 5.0, color: 0x7d94a8 },
-  { kind: "sedan", frac: 0.71, lane: 1, speed: 27.0, len: 4.7, color: 0x8a8f96, plate: "多摩 501 ゆ 8-08" },
-  { kind: "truck", frac: 0.80, lane: 1, speed: 22.5, len: 9.6, color: 0xb03a2e, label: "ひかり運輸" },
-  { kind: "sedan", frac: 0.20, lane: 0,    speed: 26.5, len: 4.7, color: 0x24344d, plate: "千葉 502 わ 19-63" },
-  { kind: "van",   frac: 0.065, lane: 1, speed: 24.0, len: 5.0, color: 0xc8ccd2 },
-  { kind: "sedan", frac: 0.165, lane: 0,    speed: 27.2, len: 4.7, color: 0x6e1420, plate: "練馬 503 す 71-20" },
-  { kind: "truck", frac: 0.245, lane: 1, speed: 22.8, len: 9.6, color: 0x1d6e4f, label: "さくら急便" },
-  { kind: "sedan", frac: 0.375, lane: 1, speed: 26.2, len: 4.7, color: 0xe8eaed, plate: "足立 504 て 3-33" },
-  { kind: "van",   frac: 0.465, lane: 0,    speed: 25.6, len: 5.0, color: 0x39424e },
-  { kind: "sedan", frac: 0.635, lane: -1, speed: 29.5, len: 4.7, color: 0x101216, plate: "品川 505 な 88-88" },
-  { kind: "truck", frac: 0.675, lane: 1, speed: 23.2, len: 9.6, color: 0xd97c1e, label: "みなみ配送" },
-  { kind: "sedan", frac: 0.755, lane: 0,    speed: 26.8, len: 4.7, color: 0x2e5e8c, plate: "横浜 506 ふ 45-67" },
-  { kind: "van",   frac: 0.845, lane: 1, speed: 24.8, len: 5.0, color: 0x9e2b25 },
-  { kind: "sedan", frac: 0.905, lane: 0,    speed: 27.4, len: 4.7, color: 0x565d66, plate: "川崎 507 や 19-19" },
-  { kind: "van",   frac: 0.045, lane: 0,    speed: 24.2, len: 5.0, color: 0x4a6b8a },
-  { kind: "sedan", frac: 0.095, lane: -1,   speed: 28.6, len: 4.7, color: 0x7a4a8a, plate: "世田谷 508 ぬ 12-34" },
-  { kind: "truck", frac: 0.145, lane: 1,    speed: 22.2, len: 9.6, color: 0x5a5a2e, label: "やまびこ運輸" },
-  { kind: "sedan", frac: 0.235, lane: 0,    speed: 26.4, len: 4.7, color: 0x2e8a6b, plate: "大宮 509 ね 56-78" },
-  { kind: "van",   frac: 0.275, lane: 1,    speed: 24.6, len: 5.0, color: 0xd8d2c4 },
-  { kind: "sedan", frac: 0.335, lane: -1,   speed: 29.0, len: 4.7, color: 0xb03a5e, plate: "千葉 510 の 90-12" },
-  { kind: "sedan", frac: 0.425, lane: 1,    speed: 26.0, len: 4.7, color: 0x3a6ea8, plate: "横浜 511 は 34-56" },
-  { kind: "truck", frac: 0.525, lane: 1,    speed: 22.6, len: 9.6, color: 0x8a5a2e, label: "つばさ物流" },
-  { kind: "van",   frac: 0.565, lane: 0,    speed: 25.2, len: 5.0, color: 0x6b7a8a },
-  { kind: "sedan", frac: 0.605, lane: -1,   speed: 28.2, len: 4.7, color: 0xe8e2d2, plate: "品川 512 ひ 78-90" },
-  { kind: "sedan", frac: 0.705, lane: 0,    speed: 26.6, len: 4.7, color: 0x24344d, plate: "多摩 513 ふ 12-90" },
-  { kind: "van",   frac: 0.795, lane: 1,    speed: 24.4, len: 5.0, color: 0xa83a3a },
-  { kind: "sedan", frac: 0.875, lane: -1,   speed: 28.8, len: 4.7, color: 0x101216, plate: "練馬 514 へ 45-67" }
+  { kind: "minivan", frac: 0.12, lane: 1, speed: 24.5, len: 4.9, color: 0xdfe3e6 },
+  { kind: "truck", variant: "large", frac: 0.30, lane: 1, speed: 23.0, len: 9.8, color: 0x2a5f9e, label: "あおば物流" },
+  { kind: "sedanT", frac: 0.50, lane: 0, speed: 26.0, len: 4.7, color: 0x3a3f47 },
+  { kind: "kei", frac: 0.585, lane: 1, speed: 23.5, len: 3.7, color: 0x7d94a8 },
+  { kind: "compact", frac: 0.71, lane: 1, speed: 25.5, len: 4.1, color: 0x8a8f96 },
+  { kind: "truck", variant: "tanker", frac: 0.80, lane: 1, speed: 22.5, len: 9.2, color: 0xb03a2e, label: "ひかり運輸" },
+  { kind: "suvT", frac: 0.20, lane: 0, speed: 26.5, len: 4.7, color: 0x24344d },
+  { kind: "van", variant: "cargo", frac: 0.065, lane: 1, speed: 24.0, len: 5.0, color: 0xc8ccd2 },
+  { kind: "sedanT", frac: 0.165, lane: 0, speed: 27.2, len: 4.7, color: 0x6e1420 },
+  { kind: "truck", variant: "medium", frac: 0.245, lane: 1, speed: 23.4, len: 7.6, color: 0x1d6e4f, label: "さくら急便" },
+  { kind: "wagonT", frac: 0.375, lane: 1, speed: 26.2, len: 4.8, color: 0xe8eaed },
+  { kind: "minivan", frac: 0.465, lane: 0, speed: 25.6, len: 4.9, color: 0x39424e },
+  { kind: "sedanT", frac: 0.635, lane: -1, speed: 29.5, len: 4.7, color: 0x101216 },
+  { kind: "truck", variant: "flat", frac: 0.675, lane: 1, speed: 23.2, len: 8.8, color: 0xd97c1e, label: "みなみ配送" },
+  { kind: "compact", frac: 0.755, lane: 0, speed: 26.8, len: 4.1, color: 0x2e5e8c },
+  { kind: "kei", frac: 0.845, lane: 1, speed: 23.8, len: 3.7, color: 0x9e2b25 },
+  { kind: "suvT", frac: 0.905, lane: 0, speed: 27.4, len: 4.7, color: 0x565d66 },
+  { kind: "van", variant: "passenger", frac: 0.045, lane: 0, speed: 24.2, len: 5.0, color: 0x4a6b8a },
+  { kind: "sedanT", frac: 0.095, lane: -1, speed: 28.6, len: 4.7, color: 0x7a4a8a },
+  { kind: "truck", variant: "large", frac: 0.145, lane: 1, speed: 22.2, len: 9.8, color: 0x5a5a2e, label: "やまびこ運輸" },
+  { kind: "compact", frac: 0.235, lane: 0, speed: 26.4, len: 4.1, color: 0x2e8a6b },
+  { kind: "minivan", frac: 0.275, lane: 1, speed: 24.6, len: 4.9, color: 0xd8d2c4 },
+  { kind: "sedanT", frac: 0.335, lane: -1, speed: 29.0, len: 4.7, color: 0xb03a5e },
+  { kind: "wagonT", frac: 0.425, lane: 1, speed: 26.0, len: 4.8, color: 0x3a6ea8 },
+  { kind: "truck", variant: "small", frac: 0.525, lane: 1, speed: 24.2, len: 6.0, color: 0x8a5a2e, label: "つばさ物流" },
+  { kind: "kei", frac: 0.565, lane: 0, speed: 24.0, len: 3.7, color: 0x6b7a8a },
+  { kind: "suvT", frac: 0.605, lane: -1, speed: 28.2, len: 4.7, color: 0xe8e2d2 },
+  { kind: "sedanT", frac: 0.705, lane: 0, speed: 26.6, len: 4.7, color: 0x24344d },
+  { kind: "truck", variant: "bus", frac: 0.795, lane: 1, speed: 24.4, len: 9.4, color: 0x2e7a5e, label: "高速バス" },
+  { kind: "compact", frac: 0.875, lane: -1, speed: 28.8, len: 4.1, color: 0x101216 }
 ];
 var TRAFFIC_LEVELS = [
   { label: "なし", count: 0 }, { label: "少なめ", count: 4 }, { label: "ふつう", count: 7 },
   { label: "多め", count: 12 }, { label: "渋滞", count: 17 }
 ];
 var trafficLevel = trafficLevelForHour(envState.hour);
+var TRAFFIC_BODY = {
+  kei:     { type: "vanbox", lenScale: 0.78, widScale: 0.8, hScale: 1.06, halfWid: 0.82, mass: 0.9 },
+  compact: { type: "hatch", lenScale: 0.94, widScale: 0.94, halfWid: 0.88, mass: 1.0 },
+  sedanT:  { type: "sedan", lenScale: 1.0, widScale: 0.98, halfWid: 0.92, mass: 1.2 },
+  suvT:    { type: "suv", lenScale: 1.0, widScale: 1.0, halfWid: 1.0, mass: 1.5 },
+  minivan: { type: "vanbox", lenScale: 1.02, widScale: 0.98, halfWid: 1.02, mass: 1.7 },
+  wagonT:  { type: "wagon", lenScale: 1.0, widScale: 0.98, halfWid: 0.92, mass: 1.3 }
+};
 var traffic = TRAFFIC_DEFS.map(function (def, di) {
-  var mesh = def.kind === "truck" ? makeTruck(def.color, def.label)
-    : def.kind === "van" ? makeVan(def.color)
-    : makeCar("sedan", def.color, { plate: def.plate, rim: 0x9aa2a8, shirt: 0x444c55 });
+  var body = TRAFFIC_BODY[def.kind];
+  var mesh = def.kind === "truck" ? makeTruck(def.color, def.label, def.variant)
+    : def.kind === "van" ? makeVan(def.color, def.variant)
+    : makeCar(body.type, def.color, { model: def.kind, plain: true,
+        rim: def.kind === "kei" || def.kind === "compact" ? 0xb9c0c7 : 0x9aa2a8,
+        shirt: 0x444c55, lenScale: body.lenScale, widScale: body.widScale,
+        hScale: body.hScale || 1 });
   scene.add(mesh);
   mesh.visible = di < TRAFFIC_LEVELS[trafficLevel].count;
   return { def: def, defIdx: di, oncoming: false, mesh: mesh, s: TRACK_LEN * def.frac, lat: 0,
            speed: def.speed, len: def.len, pos: new THREE.Vector3(), wheelSpin: 0,
            active: mesh.visible, phase: rand(0, 6.28), heading: 0,
-           halfLen: def.len / 2, halfWid: def.kind === "truck" ? 1.25 : def.kind === "van" ? 1.05 : 0.92,
-           mass: def.kind === "truck" ? 3.2 : def.kind === "van" ? 1.6 : 1.2,
+           halfLen: def.len / 2,
+           halfWid: def.kind === "truck" ? 1.25 : def.kind === "van" ? 1.0 : body.halfWid,
+           mass: def.kind === "truck" ? (def.variant === "small" ? 2.0 : 3.2)
+             : def.kind === "van" ? 1.6 : body.mass,
            nearMissCd: 0, lastGap: 999, collisionCd: 0, braking: false };
 });
 function wrapDelta(ds) {
@@ -11618,7 +12392,7 @@ updateRouteRecord();
    PeerJS + public-MQTT-signaled WebRTC transports below. The host's
    course/time/weather/top-speed settings and start signal are shared,
    and every car position is streamed 15 times a second. */
-var GAME_VERSION = "2026.12.30-5（接続診断つき）";
+var GAME_VERSION = "2026.12.30-6（接続診断つき）";
 var net = { peer: null, peerjs: null, conns: {}, host: false, code: "", myId: "",
             players: {}, sendTimer: 0, applyingStart: false, raceId: 0, retries: 0,
             attempt: 0, watchdog: null, mqtt: null, pcs: {},
@@ -13595,7 +14369,7 @@ function gripFor(car) {
   if (isUnderground()) return 1;
   var w = WEATHERS[envState.weather];
   if (w.grip >= 0.97) return w.grip;
-  var factor = 1.28 - car.snow / 125; /* Jeep/WRX ~0.5, F40 ~1.15 */
+  var factor = 1.28 - car.snow / 125; /* WRX ~0.5, F40 ~1.15 */
   return clamp(1 - (1 - w.grip) * factor, 0.3, 1);
 }
 /* solid rest building / fuel canopy inside parking areas (the bays
@@ -16730,7 +17504,7 @@ function makeCarMesh(role, color, carDef, labelText) {
   var g;
   if (egp() && carDef) {
     g = egp().makeCar(carDef.type, color, {
-      plate: PLATES[Math.floor(Math.random() * PLATES.length)],
+      model: carDef.model,
       rim: carDef.rim, shirt: role === "police" ? 0x1c2f5e : 0x5e1c1c,
       lenScale: carDef.len, widScale: carDef.wid
     });
