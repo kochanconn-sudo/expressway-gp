@@ -87,6 +87,11 @@
   }
   .tool-btn:active { transform: translateY(1px); }
   .tool-btn[aria-pressed="true"] { background: rgba(0,112,60,.78); border-color: #7fd6a8; color: #fff; }
+  .tools .tool-volume { grid-column: 1 / -1; padding: 8px 10px 2px; border-radius: 8px;
+    background: rgba(10,14,20,.72); border: 1px solid rgba(255,255,255,.22); }
+  .tools .tool-volume label { display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 14px; font-weight: 800; color: #e6edf5; }
+  .tools .tool-volume input[type="range"] { min-height: 34px; margin: 0; }
   #quitBtn { grid-column: span 2; background: rgba(120,24,24,.85); border-color: rgba(255,154,138,.85); color: #ffe1da; }
   #quitBtn.confirm { background: #c8101e; border-color: #ffb3ab; color: #fff; }
   /* quit / camera / sound / traffic / tilt live in the pause menu (P key);
@@ -1227,6 +1232,10 @@
       <button class="tool-btn" id="tiltBtn" type="button" aria-pressed="false">傾き OFF</button>
       <button class="tool-btn" id="commentaryBtn" type="button">実況の音声：ON（Vキー）</button>
       <button class="tool-btn" id="subtitleBtn" type="button">字幕：ON（Jキー）</button>
+      <div class="tool-volume">
+        <label for="commentaryVolumeRangePause">実況の音量 <span id="commentaryVolumeValPause" class="num">100%</span></label>
+        <input id="commentaryVolumeRangePause" type="range" min="0" max="100" step="5" value="100" aria-label="実況の音量（0から100パーセント、0で無音）">
+      </div>
       <button class="tool-btn" id="quitBtn" type="button">やめる</button>
     </div>
   </div>
@@ -1315,7 +1324,7 @@
           </div>
         </div>
         <div class="home-note">操作は左右ボタン（またはドラッグ・スマホの傾き）だけ。アクセルはオートONが初期設定だよ。実況と解説の2人がずっと喋って盛り上げるよ（音声と字幕は別々にON/OFFできるよ）。</div>
-        <span class="version-badge">版：2026.12.30-3（接続診断つき）</span>
+        <span class="version-badge">版：2026.12.30-4（接続診断つき）</span>
       </div>
 
       <!-- ===== page 1 : car ===== -->
@@ -1505,6 +1514,8 @@
               <button type="button" data-on="1" aria-pressed="true">字幕 ON<small>画面下に表示</small></button>
               <button type="button" data-on="0" aria-pressed="false">字幕 OFF<small>画面すっきり</small></button>
             </div>
+            <div class="mini-lbl" style="margin-top:8px">実況の音量　<span id="commentaryVolumeVal" class="num">100%</span>（0で無音・字幕は別）</div>
+            <input id="commentaryVolumeRange" type="range" min="0" max="100" step="5" value="100" aria-label="実況の音量（0から100パーセント、0で無音）">
             <div class="info-line" id="commentaryInfo"></div>
           </div>
 <div class="setting">
@@ -1564,7 +1575,7 @@
           </div>
 <div class="setting span2 online-setting">
             <div class="lbl">友達とリアルタイム対戦（最大6人・常時サーバー）</div>
-            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-3（接続診断つき）</div>
+            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-4（接続診断つき）</div>
             <div class="info-line">対戦は常時起動している部屋サーバー経由だよ。誰かのスマホをサーバーにする必要はなく、時間の指定もないから、いつでも部屋を作って友達を呼べるよ。認証はないので、部屋コードを知っている人は入れるよ。コードは公開せず、友達にだけ教えてね。栄ドロケイも同じ部屋で対戦できるよ（部屋に入った状態で、トップの「名古屋・栄ドロケイ」→「警察で追う／泥棒で逃げる」をホストが押すと全員で開始）。</div>
             <label class="lbl" for="roomCode" style="display:block;margin-top:10px">部屋コード</label>
             <div class="grid2">
@@ -7400,7 +7411,44 @@ function updateParticles(dt) {
 /* ================= audio ================= */
 var audioCtx = null, engineOsc = null, engineOsc2 = null, engineGain = null;
 var windGain = null, soundOn = true, engineFilter = null, driftGain = null;
+/* Switching to another app / tab / window silences everything at once:
+   the commentary voice is cancelled (never resumed mid-line), pending
+   lines are dropped, and the engine/wind/drift graph is suspended.
+   Coming back only re-arms the game sound; the booth speaks again from
+   its next fresh line, so nothing blurts out on return. */
+var pageSilenced = false;
+function silenceForBackground() {
+  pageSilenced = true;
+  if (engineGain) engineGain.gain.value = 0;
+  if (windGain) windGain.gain.value = 0;
+  if (driftGain) driftGain.gain.value = 0;
+  if (typeof commentaryStopSpeech === "function") commentaryStopSpeech();
+  if (typeof commentaryHideTelop === "function") commentaryHideTelop();
+  if (audioCtx && audioCtx.state === "running") {
+    try { var pr = audioCtx.suspend(); if (pr && pr.catch) pr.catch(function () {}); }
+    catch (e) {}
+  }
+}
+function restoreFromBackground() {
+  if (!pageSilenced || document.hidden) return;
+  pageSilenced = false;
+  /* a short beat before the filler engine may talk again */
+  if (typeof commentaryLastSayAt !== "undefined")
+    commentaryLastSayAt = performance.now();
+  if (audioCtx && soundOn && audioCtx.state === "suspended") {
+    try { var pr2 = audioCtx.resume(); if (pr2 && pr2.catch) pr2.catch(function () {}); }
+    catch (e) {}
+  }
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) silenceForBackground(); else restoreFromBackground();
+});
+window.addEventListener("pagehide", silenceForBackground);
+window.addEventListener("blur", silenceForBackground);
+window.addEventListener("focus", restoreFromBackground);
+window.addEventListener("pageshow", restoreFromBackground);
 function initAudio() {
+  if (pageSilenced) return;
   if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -7431,7 +7479,7 @@ function initAudio() {
   } catch (e) { audioCtx = null; }
 }
 function beep(freq, dur, type, vol, slideTo) {
-  if (!audioCtx || !soundOn) return;
+  if (!audioCtx || !soundOn || pageSilenced) return;
   var o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = type || "sine"; o.frequency.value = freq;
   if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
@@ -7441,7 +7489,7 @@ function beep(freq, dur, type, vol, slideTo) {
   o.start(); o.stop(audioCtx.currentTime + dur);
 }
 function noiseBurst(dur, vol, freq) {
-  if (!audioCtx || !soundOn) return;
+  if (!audioCtx || !soundOn || pageSilenced) return;
   var len = Math.floor(audioCtx.sampleRate * dur);
   var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
   var d = buf.getChannelData(0);
@@ -7938,8 +7986,9 @@ function enterSpectator() {
   toast("スペクテーターになったよ。他の車を見てよう（◀ ▶で車を変えられる）");
   if (player.eliminated) {
     var specLeader = ranking()[0];
-    commentarySay("スペクテーターで観戦中。トップは" +
-      (specLeader && !specLeader.isPlayer ? specLeader.def.name : "まだ混戦"),
+    commentarySay("スペクテーターで観戦中。" +
+      (specLeader && !specLeader.isPlayer
+        ? "トップは" + specLeader.def.name : "トップ争いはまだ混戦"),
       { pri: 2, key: "spectator", cooldown: 10 });
   }
   beep(659, 0.22, "triangle", 0.12, 988);
@@ -8080,11 +8129,11 @@ function startPit(r, area) {
     setTimeout(function () { beep(1046, 0.18, "triangle", 0.13); }, 160);
     commentarySay(need.repair && need.fuel ? "ピットイン！修理と給油に入る"
       : need.repair ? "ピットイン！修理開始" : "ピットイン！給油開始",
-      { pri: 3, key: "pitStart", cooldown: 8 });
+      { pri: 3, key: "pitStart", cooldown: 8, topic: "pit" });
   } else if (Math.abs(r.totalS - player.totalS) < 260) {
     toast(r.def.name + "が" + area.label + "でピットイン");
     commentarySay(r.def.name + "がピットイン！",
-      { pri: 1, key: "pitRival", cooldown: 14 });
+      { pri: 1, key: "pitRival", cooldown: 14, topic: "pit" });
   }
   return true;
 }
@@ -8117,11 +8166,11 @@ function cancelPit(r) {
       "・燃料" + Math.round(r.fuel) + "）");
     beep(880, 0.22, "square", 0.13);
     commentarySay("ピットを切り上げて出発！入れた分で勝負だ！",
-      { pri: 2, key: "pitCancel", cooldown: 8 });
+      { pri: 2, key: "pitCancel", cooldown: 8, topic: "pit" });
   } else if (Math.abs(r.totalS - player.totalS) < 260) {
     toast(r.def.name + "がピットを切り上げて出発！");
     commentarySay(r.def.name + "、短いピットで出発！",
-      { pri: 1, key: "pitRivalCancel", cooldown: 14 });
+      { pri: 1, key: "pitRivalCancel", cooldown: 14, topic: "pit" });
   }
 }
 function finishPit(r) {
@@ -8135,7 +8184,7 @@ function finishPit(r) {
     setTimeout(function () { if (state === "racing") centerMsg(""); }, 650);
     beep(880, 0.3, "square", 0.15);
     commentarySay("ピット完了！コースに復帰！",
-      { pri: 3, key: "pitFinish", cooldown: 8 });
+      { pri: 3, key: "pitFinish", cooldown: 8, topic: "pit" });
   }
 }
 function updatePitService(r, dt) {
@@ -8823,6 +8872,16 @@ function showCount(n) {
     lamp.className = i < 4 - n ? "on" : "";
   });
 }
+function showReady() {
+  var el = $("centerMsg");
+  el.textContent = "READY";
+  el.className = "num show";
+  var lights = $("startLights");
+  lights.classList.add("show");
+  Array.prototype.forEach.call(lights.children, function (lamp) {
+    lamp.className = "";
+  });
+}
 function showGo() {
   var el = $("centerMsg");
   el.textContent = "GO!";
@@ -8880,11 +8939,79 @@ function signedGapCls(sec) {
    picks up close battles, CPU fuel/damage, pit calls and remaining
    distance whenever there would otherwise be silence. */
 var commentaryVoiceOn = true, commentarySubsOn = true;
+/* Booth volume 0..1 from the settings / pause sliders, kept on this
+   device. 0 silences the voice only; subtitles keep their own toggle. */
+var COMMENTARY_VOLUME_KEY = "egp-commentary-volume";
+var commentaryVolume = (function () {
+  try {
+    var v = parseFloat(window.localStorage.getItem(COMMENTARY_VOLUME_KEY));
+    return isFinite(v) ? clamp(v, 0, 1) : 1;
+  } catch (e) { return 1; }
+})();
 var commentaryVoice = null, commentaryVoiceColor = null, commentaryPrimed = false;
 var commentarySpeaking = null, commentaryPending = null;
 var commentaryCooldowns = {}, commentaryTelopTimer = null;
 var commentaryState = null;
 var commentaryLastSayAt = 0, commentaryRecent = [];
+
+/* Which subjects the booth may talk about in the current mode. A race
+   with damage/fuel OFF has no pit stops, so pit / fuel / damage lines
+   are never spoken there; the Sakae dorokei mode gets no race booth
+   at all. commentarySay enforces this centrally (opts.topic plus a
+   keyword safety net), so no call site can leak a wrong-mode line. */
+function commentaryTopics() {
+  var sakae = !!window.__sakaeActive;
+  return {
+    sakae: sakae,
+    pit: !sakae && (raceSettings.damage || raceSettings.fuel),
+    fuel: !sakae && !!raceSettings.fuel,
+    damage: !sakae && !!raceSettings.damage,
+    elimination: !sakae && eliminationMode(),
+    circuit: !sakae && isCircuitCourse()
+  };
+}
+function commentaryTopicAllowed(text, topic) {
+  var t = commentaryTopics();
+  if (t.sakae) return false;
+  if (topic && !t[topic]) return false;
+  if (!t.pit && /ピット|PIT/.test(text)) return false;
+  if (!t.fuel && /燃料|給油/.test(text)) return false;
+  if (!t.damage && /ダメージ|修理|走行不能/.test(text)) return false;
+  if (!t.elimination && /脱落/.test(text)) return false;
+  if (!t.circuit && /最終周|周目に入った|周完了/.test(text)) return false;
+  return true;
+}
+/* Feeling of a line, driving pitch / rate / volume in
+   commentarySpeakNow: close battles and the run to the goal get fast,
+   high and loud; calm analysis stays low and quiet; bad news drops. */
+function commentaryMoodFor(text, pri, who) {
+  if (/リタイア|燃料切れ…|走行不能…|脱落…|抜かれた…|後退|明け渡した/.test(text))
+    return "sad";
+  if (/危機|逃げ切|抑え切|ほぼ空|あと少しで|脱落まで|ゴールは目の前|残り10秒/.test(text))
+    return "tense";
+  if (pri >= 3 || /ゴール！|優勝|トップに立った|トップ交代|抜いた！|浮上|大混戦|スタート！/.test(text))
+    return "excited";
+  if (who === "color" || pri <= 1) return "calm";
+  return "normal";
+}
+/* Human booth touches: an occasional interjection before a hot line,
+   a sigh before bad news, and a short acknowledgement from the
+   analyst. Deterministic lines (countdown, finish) are left alone. */
+function commentaryAddInterjection(text, mood, who, pri) {
+  if (pri >= 4 || /^(おっと|さあ|おおっと|ああ|そうですね|ええ|なるほど|解説です)/.test(text))
+    return text;
+  var r = Math.random();
+  if (who === "color") {
+    if (r < 0.3)
+      return commentaryPickLine(["そうですね、", "ええ、", "なるほど、"]) + text;
+    return text;
+  }
+  if (mood === "sad" && r < 0.45) return "ああ…" + text;
+  if ((mood === "excited" || mood === "tense") && r < 0.45 &&
+      /抜|迫|交代|接触|ぶつか|ニトロ|トップ|浮上|並ん/.test(text))
+    return commentaryPickLine(["おっと！", "さあ！", "おおっと！", "来た来た！"]) + text;
+  return text;
+}
 
 function commentaryOn() { return commentaryVoiceOn || commentarySubsOn; }
 function commentarySupported() {
@@ -8897,16 +9024,25 @@ function commentaryPickVoice() {
     var voices = window.speechSynthesis.getVoices() || [];
     var ja = voices.filter(function (v) { return /^ja/i.test(v.lang || ""); });
     if (!ja.length) { commentaryVoice = null; commentaryVoiceColor = null; return; }
-    var preferred = ja.filter(function (v) {
-      return /kyoko|otoya|nanami|keita|haruka|ichiro|siri|google.*日本語/i.test(v.name || "");
+    function voiceScore(v, wantMale) {
+      var name = v.name || "", score = 0;
+      if (/natural|neural|online|enhanced|premium/i.test(name)) score += 4;
+      if (/kyoko|otoya|nanami|keita|haruka|ichiro|siri|google.*日本語/i.test(name))
+        score += 2;
+      if (v.localService) score += 1;
+      if (wantMale && /otoya|keita|ichiro|male|男性/i.test(name)) score += 3;
+      return score;
+    }
+    var ranked = ja.slice().sort(function (a, b) {
+      return voiceScore(b, false) - voiceScore(a, false);
     });
-    var local = ja.filter(function (v) { return v.localService; });
-    commentaryVoice = preferred[0] || local[0] || ja[0];
+    commentaryVoice = ranked[0];
     /* a genuinely different second voice for 解説 when one exists */
-    var others = ja.filter(function (v) { return v !== commentaryVoice; });
-    commentaryVoiceColor = others.filter(function (v) {
-      return /otoya|keita|ichiro|male|男性/i.test(v.name || "");
-    })[0] || others[0] || null;
+    var others = ja.filter(function (v) { return v !== commentaryVoice; })
+      .sort(function (a, b) {
+        return voiceScore(b, true) - voiceScore(a, true);
+      });
+    commentaryVoiceColor = others[0] || null;
   } catch (e) { commentaryVoice = null; commentaryVoiceColor = null; }
 }
 /* Browsers (especially iOS) only allow speech after a user gesture, so
@@ -8914,7 +9050,8 @@ function commentaryPickVoice() {
    start press; the intro line during the countdown then just works. */
 function commentaryPrime() {
   commentaryPickVoice();
-  if (commentaryPrimed || !commentaryVoiceOn || !commentarySupported()) return;
+  if (commentaryPrimed || !commentaryVoiceOn || commentaryVolume <= 0 ||
+      pageSilenced || !commentarySupported()) return;
   commentaryPrimed = true;
   try {
     var u = new SpeechSynthesisUtterance(" ");
@@ -8948,17 +9085,33 @@ function commentarySpeakNow(item) {
   commentarySpeaking = item;
   item.startedAt = performance.now();
   try {
-    var u = new SpeechSynthesisUtterance(item.speak || item.text);
+    var spoken = (item.speak || item.text)
+      .replace(/！(?=[^！\s])/g, "！ ")
+      .replace(/。(?=[^\s])/g, "。 ");
+    var u = new SpeechSynthesisUtterance(spoken);
     u.lang = "ja-JP";
+    /* 強弱と感情: rate / pitch / volume follow the mood of the line,
+       with a little jitter so no two lines sound stamped out. The
+       analyst stays lower and calmer than play-by-play in every mood.
+       Volume is a fraction of the slider, so calm lines sit under the
+       slider level and hot lines reach it. */
+    var prosody = {
+      play: { calm: [1.08, 1.02, 0.78], normal: [1.16, 1.10, 0.88],
+              excited: [1.32, 1.28, 1.0], tense: [1.24, 1.18, 0.95],
+              sad: [1.02, 0.92, 0.8], countdown: [1.1, 1.14, 1.0] },
+      color: { calm: [0.96, 0.66, 0.8], normal: [1.0, 0.70, 0.86],
+               excited: [1.12, 0.84, 0.98], tense: [1.05, 0.76, 0.92],
+               sad: [0.9, 0.6, 0.78], countdown: [1.0, 0.72, 0.95] }
+    };
+    var table = prosody[item.who === "color" ? "color" : "play"];
+    var pr = table[item.mood] || table.normal;
     if (item.who === "color") {
       if (commentaryVoiceColor || commentaryVoice)
         u.voice = commentaryVoiceColor || commentaryVoice;
-      u.rate = 1.0; u.pitch = 0.68; /* calm, low: the analyst */
-    } else {
-      if (commentaryVoice) u.voice = commentaryVoice;
-      u.rate = 1.2; u.pitch = 1.14; /* bright, fast: play-by-play */
-    }
-    u.volume = 1;
+    } else if (commentaryVoice) u.voice = commentaryVoice;
+    u.rate = clamp(pr[0] + (Math.random() - 0.5) * 0.06, 0.7, 1.6);
+    u.pitch = clamp(pr[1] + (Math.random() - 0.5) * 0.08, 0.4, 1.8);
+    u.volume = clamp(commentaryVolume * pr[2], 0, 1);
     u.onend = u.onerror = function () {
       if (commentarySpeaking === item) {
         clearTimeout(item.watchdog);
@@ -8984,7 +9137,8 @@ function commentaryNext() {
   var item = commentaryPending;
   commentaryPending = null;
   if (performance.now() - item.at > 7000) return; /* stale news */
-  if (!commentaryVoiceOn || !commentarySupported()) return;
+  if (!commentaryVoiceOn || commentaryVolume <= 0 || pageSilenced ||
+      !commentarySupported()) return;
   commentarySpeakNow(item);
 }
 function commentaryStopSpeech() {
@@ -9014,7 +9168,10 @@ function commentarySay(text, opts) {
   opts = opts || {};
   var pri = opts.pri || 2;
   var who = opts.who === "color" ? "color" : "play";
-  if (!commentaryOn() || !text) return false;
+  if (!commentaryOn() || !text || pageSilenced) return false;
+  if (!commentaryTopicAllowed(text, opts.topic)) return false;
+  var mood = opts.mood || commentaryMoodFor(text, pri, who);
+  if (!opts.plain) text = commentaryAddInterjection(text, mood, who, pri);
   var nowMs = performance.now();
   if (pri < 4 && commentaryRecent.some(function (r) {
         return r.text === text && nowMs - r.at < 25000; }))
@@ -9032,8 +9189,10 @@ function commentarySay(text, opts) {
   if (commentaryRecent.length > 14) commentaryRecent.shift();
   commentaryLastSayAt = nowMs;
   commentaryShowTelop(text, pri, who);
-  if (!commentaryVoiceOn || !commentarySupported()) return true;
-  var item = { text: text, speak: opts.speak || text, pri: pri, who: who, at: nowMs };
+  if (!commentaryVoiceOn || commentaryVolume <= 0 ||
+      !commentarySupported()) return true;
+  var item = { text: text, speak: opts.speak || text, pri: pri, who: who,
+    mood: mood, at: nowMs };
   var synth = window.speechSynthesis;
   if (!commentarySpeaking && !synth.speaking && !synth.pending) {
     commentarySpeakNow(item);
@@ -9044,7 +9203,8 @@ function commentarySay(text, opts) {
     commentaryPending = null;
     try { synth.cancel(); } catch (e) {}
     setTimeout(function () {
-      if (commentarySpeaking === item && commentaryVoiceOn)
+      if (commentarySpeaking === item && commentaryVoiceOn &&
+          commentaryVolume > 0 && !pageSilenced)
         commentarySpeakNow(item);
     }, 70);
   } else if (pri >= 2) {
@@ -9058,12 +9218,12 @@ function commentarySay(text, opts) {
 function commentaryExchange(playLine, colorLine, opts) {
   opts = opts || {};
   commentarySay(playLine, { pri: opts.pri || 2, key: opts.key,
-    cooldown: opts.cooldown || 8, who: "play" });
+    cooldown: opts.cooldown || 8, who: "play", topic: opts.topic });
   if (colorLine) setTimeout(function () {
-    if (state === "racing" || state === "countdown")
-      commentarySay(colorLine, { pri: 2, who: "color",
+    if ((state === "racing" || state === "countdown") && !pageSilenced)
+      commentarySay(colorLine, { pri: 2, who: "color", topic: opts.topic,
         key: (opts.key || "exchange") + "Color", cooldown: 10 });
-  }, 2900);
+  }, clamp(1700 + playLine.length * 60, 2200, 4300));
 }
 function commentaryLabel() {
   return "音声" + (commentaryVoiceOn ? "ON" : "OFF") +
@@ -9082,9 +9242,17 @@ function updateCommentaryUi() {
     "実況の音声：" + (commentaryVoiceOn ? "ON" : "OFF") + "（Vキー）";
   $("subtitleBtn").textContent =
     "字幕：" + (commentarySubsOn ? "ON" : "OFF") + "（Jキー）";
+  var volPct = Math.round(commentaryVolume * 100);
+  [["commentaryVolumeRange", "commentaryVolumeVal"],
+   ["commentaryVolumeRangePause", "commentaryVolumeValPause"]].forEach(function (ids) {
+    var range = $(ids[0]), val = $(ids[1]);
+    if (range && +range.value !== volPct) range.value = String(volPct);
+    if (val) val.textContent = volPct + "%";
+  });
   $("commentaryInfo").textContent =
-    "実況（高め・速め）と解説（低め・落ち着いた声）の2人が、順位・接近戦・燃料やダメージ・ピット判断まで、基本ずっと喋って盛り上げるよ。" +
-    "音声と字幕は別々にON/OFFできるよ（音声だけ／字幕だけもOK）。レース中はPメニュー、Vキー（音声）、Jキー（字幕）でも切り替えられるよ。" +
+    "実況（高め・速め）と解説（低め・落ち着いた声）の2人が、順位・接近戦まで基本ずっと喋って盛り上げるよ。接戦やゴール前は声が速く・高く・大きくなるよ。" +
+    "ピットや燃料・ダメージの話は、そのモードがONのレースでだけするよ（OFFのレースでは言わないよ）。" +
+    "音量スライダーは0で無音（字幕は別トグル）。音声と字幕は別々にON/OFFできるよ。レース中はPメニュー、Vキー（音声）、Jキー（字幕）でも切り替えられるよ。" +
     (commentaryVoiceOn && !commentarySupported()
       ? "この環境では音声合成が使えないみたいなので、字幕でお届けするよ。" : "");
 }
@@ -9108,6 +9276,22 @@ function setCommentarySubs(on, announce) {
   if (commentarySubsOn && state === "title")
     commentaryShowTelop("字幕オン。実況と解説の声も字幕で出るよ", 2, "play");
 }
+function setCommentaryVolume(v, announce) {
+  commentaryVolume = clamp(isFinite(v) ? v : 1, 0, 1);
+  try {
+    window.localStorage.setItem(COMMENTARY_VOLUME_KEY, String(commentaryVolume));
+  } catch (e) {}
+  if (commentaryVolume <= 0) commentaryStopSpeech();
+  updateCommentaryUi();
+  if (announce) {
+    var pct = Math.round(commentaryVolume * 100);
+    toast(pct === 0 ? "実況の音量：0%（無音・字幕は別だよ）"
+      : "実況の音量：" + pct + "%");
+    if (pct > 0 && commentaryVoiceOn && !pageSilenced)
+      commentarySay("実況の音量は" + pct + "パーセントです",
+        { pri: 2, key: "volumeSample", cooldown: 1, plain: true });
+  }
+}
 function cycleCommentaryMode() { setCommentaryVoice(!commentaryVoiceOn, true); }
 Array.prototype.forEach.call($("commentaryVoiceSeg").querySelectorAll("button"),
   function (b) {
@@ -9130,6 +9314,18 @@ $("commentaryBtn").addEventListener("click", function () {
 $("subtitleBtn").addEventListener("click", function () {
   initAudio();
   setCommentarySubs(!commentarySubsOn, true);
+});
+["commentaryVolumeRange", "commentaryVolumeRangePause"].forEach(function (id) {
+  var range = $(id);
+  if (!range) return;
+  range.addEventListener("input", function () {
+    setCommentaryVolume(+range.value / 100, false);
+  });
+  range.addEventListener("change", function () {
+    initAudio();
+    setCommentaryVolume(+range.value / 100, true);
+    range.blur();
+  });
 });
 window.addEventListener("pointerdown", function () { commentaryPrime(); },
   { once: true });
@@ -9176,19 +9372,50 @@ function commentaryIntro() {
     var nm = currentCourse.name || "";
     line = (nm.length <= 13 ? nm + "、" : "") + "全" + total + "台。まもなくスタート！";
   }
+  var topics = commentaryTopics();
   var colorLine = difficulty().saikyo
-    ? "解説です。今日のCPUは最強モデル、アクセル全開で手加減なしです。接近戦とピット判断が見どころですね"
-    : eliminationMode()
+    ? (topics.elimination
+      ? "解説です。最強CPUが相手です。脱落を避けるには、最下位争いから早く抜け出したいですね"
+      : topics.pit
+      ? "解説です。今日のCPUは最強モデル、アクセル全開で手加減なしです。接近戦とピット判断が見どころですね"
+      : "解説です。今日のCPUは最強モデル、アクセル全開で手加減なしです。接近戦とニトロの使いどころが見どころですね")
+    : topics.elimination
     ? "解説です。脱落の秒針が迫る中、最下位争いから目が離せませんね"
-    : (raceSettings.fuel || raceSettings.damage)
+    : (topics.fuel && topics.damage)
     ? "解説です。燃料とダメージ、そしてピットに入るタイミングが勝負を分けそうです"
+    : topics.fuel
+    ? "解説です。燃料の減り具合と、給油に入るタイミングが勝負を分けそうです"
+    : topics.damage
+    ? "解説です。ダメージを溜めない走りと、修理に入るタイミングが勝負を分けそうです"
     : "解説です。今日は接近戦の駆け引きが見どころですね";
-  commentaryExchange(line, colorLine, { pri: 2, key: "intro", cooldown: 5 });
+  /* The booth opens the countdown out loud -- 「さあ、レースが
+     始まります」 over the READY lead-in, then 3・2・1 spoken in sync
+     with the big numbers (commentaryCount), and the analyst's intro
+     lands a few seconds after GO instead of talking over the start. */
+  if (!commentaryState) commentaryReset();
+  commentaryState.introColorLine = colorLine;
+  commentarySay(line + " さあ、レースが始まります！",
+    { pri: 3, key: "intro", cooldown: 5, mood: "countdown", plain: true,
+      speak: "さあ、レースが始まります！" });
+}
+function commentaryCount(n) {
+  commentarySay(String(n),
+    { pri: 4, key: "count" + n, cooldown: 2, mood: "countdown",
+      plain: true, speak: n + "、" });
 }
 function commentaryStartLine() {
   commentarySay(tourneyCount > 0 ? "スタート！大混戦だー！"
     : "スタート！一斉に飛び出した！",
     { pri: 4, key: "go", cooldown: 5 });
+  var colorLine = commentaryState && commentaryState.introColorLine;
+  if (colorLine) {
+    commentaryState.introColorLine = null;
+    setTimeout(function () {
+      if (state === "racing" && !pageSilenced)
+        commentarySay(colorLine, { pri: 2, who: "color",
+          key: "introColor", cooldown: 10 });
+    }, 3600);
+  }
 }
 function commentaryCrash(hard) {
   if (!hard || state !== "racing" || carOut(player) || player.finished) return;
@@ -9283,9 +9510,10 @@ function commentaryFillerLine(order, pos, leader, cs) {
     return a.fuel - b.fuel; })[0] : null;
   var lowHp = raceSettings.damage ? rivals.slice().sort(function (a, b) {
     return a.hp - b.hp; })[0] : null;
-  var pitCandidate = rivals.filter(function (r) {
+  var topics = commentaryTopics();
+  var pitCandidate = !topics.pit ? null : rivals.filter(function (r) {
     return r.pitTarget || r.pitting ||
-      (raceSettings.fuel && r.fuel < 42) || (raceSettings.damage && r.hp < 48);
+      (topics.fuel && r.fuel < 42) || (topics.damage && r.hp < 48);
   })[0];
   var fastest = alive.slice().sort(function (a, b) { return b.speed - a.speed; })[0];
   var remainKm = Math.max(0, currentCourse.km - raceDoneKm(leader ? leader.totalS : player.totalS));
@@ -9296,8 +9524,9 @@ function commentaryFillerLine(order, pos, leader, cs) {
       var g = Math.max(1, Math.round(closest.gap));
       return { who: "play", text: closest.closing > 1.2
         ? commentaryPickLine([
-            c + "が" + a + "に迫っている！差は約" + g + "メートル、逃げ切れるか！",
-            a + "と" + c + "の" + closest.place + "位争い！差は約" + g + "メートルまで縮んだ！"])
+            c + "が" + a + "に迫っている！" + a + "、逃げ切れるか！差は約" + g + "メートル",
+            a + "と" + c + "の" + closest.place + "位争い！差は約" + g + "メートルまで縮んだ！",
+            "差は約" + g + "メートル！" + c + "が" + a + "の背後に付いた！"])
         : commentaryPickLine([
             a + "と" + c + "、差は約" + g + "メートル。まだまだ射程圏内だ！",
             closest.place + "位争いは" + a + "が" + c + "を抑えている！差は約" + g + "メートル"]) };
@@ -9319,11 +9548,13 @@ function commentaryFillerLine(order, pos, leader, cs) {
     },
     function () { /* CPU fuel / damage watch */
       if (lowFuel && lowFuel.fuel < 45)
-        return { who: "color", text: lowFuel.def.name + "の燃料が残り少なくなっています。" +
-          "ピットに入るか、粘るか。ここが勝負の分かれ目ですね" };
+        return { who: "color", topic: "fuel",
+          text: lowFuel.def.name + "の燃料が残り少なくなっています。" +
+            "ピットに入るか、粘るか。ここが勝負の分かれ目ですね" };
       if (lowHp && lowHp.hp < 52)
-        return { who: "color", text: lowHp.def.name + "はダメージが溜まっていますね。" +
-          "無理をすると止まってしまいます。修理の判断が問われます" };
+        return { who: "color", topic: "damage",
+          text: lowHp.def.name + "はダメージが溜まっていますね。" +
+            "無理をすると止まってしまいます。修理の判断が問われます" };
       return null;
     },
     function () { /* CPU vs CPU battle */
@@ -9340,18 +9571,22 @@ function commentaryFillerLine(order, pos, leader, cs) {
         "トップは" + leader.def.name + "。ゴールまで残り約" + remainKm.toFixed(1) +
           "キロ、まだ何が起こるか分かりません",
         "残り約" + remainKm.toFixed(1) + "キロ。先頭は" + leader.def.name +
-          "ですが、ピット次第で順位は大きく動きますね"]) };
+          (topics.pit ? "ですが、ピット次第で順位は大きく動きますね"
+                      : "ですが、ニトロの使いどころで順位は大きく動きますね")]) };
     },
-    function () { /* pit prediction */
+    function () { /* pit prediction (pit modes only) */
+      if (!topics.pit) return null;
       if (pitCandidate)
-        return { who: "color", text: pitCandidate.pitting
-          ? pitCandidate.def.name + "はピット作業中。復帰後の追い上げに注目ですね"
-          : pitCandidate.def.name + "はそろそろピットを考えたい頃合いですね。" +
-            "入るタイミングで順位が入れ替わります" };
-      if (raceSettings.fuel || raceSettings.damage)
-        return { who: "color", text: "ピットは左側のパーキングです。燃料とダメージを見ながら、" +
+        return { who: "color", topic: "pit",
+          text: pitCandidate.pitting
+            ? pitCandidate.def.name + "はピット作業中。復帰後の追い上げに注目ですね"
+            : pitCandidate.def.name + "はそろそろピットを考えたい頃合いですね。" +
+              "入るタイミングで順位が入れ替わります" };
+      return { who: "color", topic: "pit",
+        text: "ピットは左側のパーキングです。" +
+          (topics.fuel && topics.damage ? "燃料とダメージを見ながら、"
+            : topics.fuel ? "燃料を見ながら、" : "ダメージを見ながら、") +
           "入るタイミングを計りたいですね" };
-      return null;
     },
     function () { /* speed watch */
       if (!fastest || fastest.speed < 25) return null;
@@ -9465,7 +9700,7 @@ function updateCommentary(dt) {
         commentarySay(hpStage === 1 ? "ダメージが溜まってきた！ピットを考えよう"
           : hpStage === 2 ? "ダメージ深刻！" + commentaryPitGapText()
           : "あと少しで走行不能！ピットへ急げ！",
-          { pri: 3, key: "hpWarn", cooldown: 6 });
+          { pri: 3, key: "hpWarn", cooldown: 6, topic: "damage" });
       }
     }
     if (raceSettings.fuel) {
@@ -9475,7 +9710,7 @@ function updateCommentary(dt) {
         cs.fuelStage = fuelStage;
         commentarySay(fuelStage === 1 ? "燃料が残りわずか！給油の準備を"
           : "燃料ほぼ空！" + commentaryPitGapText(),
-          { pri: 3, key: "fuelWarn", cooldown: 6 });
+          { pri: 3, key: "fuelWarn", cooldown: 6, topic: "fuel" });
       }
     }
   }
@@ -9494,10 +9729,13 @@ function updateCommentary(dt) {
       var critical = (raceSettings.damage && player.hp <= 25) ||
         (raceSettings.fuel && player.fuel <= 15);
       commentarySay(critical && nextPit.gap < 260
-        ? "ピットはすぐ左だ！入って修理・給油！"
+        ? "ピットはすぐ左だ！入って" +
+          (raceSettings.damage && raceSettings.fuel ? "修理・給油！"
+            : raceSettings.damage ? "修理！" : "給油！")
         : "まもなく左側にピット！あと約" +
           Math.max(10, Math.round(nextPit.gap / 10) * 10) + "メートル",
-        { pri: critical ? 3 : 2, key: "pitApproach", cooldown: 18 });
+        { pri: critical ? 3 : 2, key: "pitApproach", cooldown: 18,
+          topic: "pit" });
     }
   }
 
@@ -9569,7 +9807,7 @@ function updateCommentary(dt) {
         commentarySay("脱落まであと5秒！最下位、抜けー！",
           { pri: 3, key: "elimWarn", cooldown: 8 });
       else if (lastCar)
-        commentarySay("あと5秒で" + lastCar.def.name + "が脱落の危機！",
+        commentarySay(lastCar.def.name + "、あと5秒で脱落の危機！",
           { pri: 2, key: "elimWarn", cooldown: 8 });
     }
   }
@@ -9600,7 +9838,7 @@ function updateCommentary(dt) {
           commentarySay(fStage === 1
             ? nm + "の燃料が無くなりそうだ！ピットに入るか、粘るか！"
             : nm + "、燃料ほぼ空！このままでは止まってしまう！",
-            { pri: 2, key: "rivalFuel" + nm, cooldown: 20 });
+            { pri: 2, key: "rivalFuel" + nm, cooldown: 20, topic: "fuel" });
         }
       }
       if (raceSettings.damage) {
@@ -9611,17 +9849,19 @@ function updateCommentary(dt) {
           commentarySay(hStage === 1
             ? nm + "、ダメージが溜まってきた！修理に入るか！"
             : nm + "は大ダメージ！あと少しで走行不能だ！",
-            { pri: 2, key: "rivalHp" + nm, cooldown: 20 });
+            { pri: 2, key: "rivalHp" + nm, cooldown: 20, topic: "damage" });
         }
       }
-      if (r.pitTarget && !cs.rivalWarn[nm + "pit"]) {
+      if (r.pitTarget && (raceSettings.damage || raceSettings.fuel) &&
+          !cs.rivalWarn[nm + "pit"]) {
         cs.rivalWarn[nm + "pit"] = 1;
         commentarySay(nm + "はピットへ向かっています。ここで順位が動きますね",
-          { pri: 1, who: "color", key: "rivalPit" + nm, cooldown: 22 });
+          { pri: 1, who: "color", topic: "pit",
+            key: "rivalPit" + nm, cooldown: 22 });
       } else if (!r.pitTarget) cs.rivalWarn[nm + "pit"] = 0;
     });
 
-    /* ---- imminent overtake: ○○が▲▲に抜かれそうだ ---- */
+    /* ---- imminent overtake: 前の車が後ろの車に抜かれそうだ ---- */
     var aliveNow = order.filter(function (r) { return !carOut(r) && !r.finished; });
     var battle = null;
     for (var bi = 0; bi + 1 < aliveNow.length; bi++) {
@@ -9630,11 +9870,15 @@ function updateCommentary(dt) {
           (!battle || bGap < battle.gap))
         battle = { ahead: aliveNow[bi], chaser: aliveNow[bi + 1], gap: bGap };
     }
-    if (battle && raceTime > 6)
-      commentarySay(battle.chaser.def.name + "が" + battle.ahead.def.name +
-        "に抜かれそうだ！" + battle.ahead.def.name + "、逃げ切ることはできるか！",
-        { pri: 2, key: "battle" + battle.chaser.def.name + battle.ahead.def.name,
-          cooldown: 20 });
+    if (battle && raceTime > 6) {
+      var aheadNm = battle.ahead.def.name, chaserNm = battle.chaser.def.name;
+      commentarySay(commentaryPickLine([
+          aheadNm + "が" + chaserNm + "に抜かれそうだ！" + aheadNm + "、逃げ切れるか！",
+          chaserNm + "が" + aheadNm + "に迫る！" + aheadNm + "、抑え切れるか！",
+          aheadNm + "の背後に" + chaserNm + "！抜かれる前に逃げ切れるか！"]),
+        { pri: battle.gap < 10 ? 3 : 2, mood: "tense",
+          key: "battle" + chaserNm + aheadNm, cooldown: 20 });
+    }
 
     /* ---- keep talking: fill any silence with live context ---- */
     var nowMs = performance.now();
@@ -9648,6 +9892,7 @@ function updateCommentary(dt) {
       if (filler) {
         cs.lastFillerAt = nowMs;
         commentarySay(filler.text, { pri: 1, who: filler.who,
+          topic: filler.topic,
           key: "filler", cooldown: commentaryVoiceOn ? 3 : 5 });
       }
     }
@@ -9820,10 +10065,12 @@ function beginRace() {
   $("startOverlay").hidden = true;
   $("endOverlay").hidden = true;
   document.body.classList.remove("title", "finished");
-  state = "countdown"; countdownT = 3.0; lastCount = 3;
+  /* 1.4s READY lead-in for 「さあ、レースが始まります」, then the
+     usual 3・2・1 (countdownT 3.0 -> 0), spoken in sync. */
+  state = "countdown"; countdownT = 4.4; lastCount = 4;
   updatePreviewVisibility();
-  showCount(3);
-  beep(440, 0.22, "square", 0.14);
+  showReady();
+  beep(330, 0.18, "square", 0.1);
   toast(currentCourse.name + "・" + (isCircuitCourse() ? "架空サーキット・" + circuitLabel()
       : currentCourse.fictional ? "架空ギミックコース"
       : currentCourse.ring ? "一周" : "スタート→ゴール片道") +
@@ -9898,7 +10145,10 @@ function togglePause() {
     state = pausedFrom;
     disarmQuit();
     $("pauseMenu").hidden = true;
-    if (state === "countdown") showCount(Math.max(1, Math.ceil(countdownT)));
+    if (state === "countdown") {
+      if (countdownT > 3.0) showReady();
+      else showCount(Math.max(1, Math.ceil(countdownT)));
+    }
   }
 }
 $("camBtn").addEventListener("click", function () { initAudio(); toggleCamera(); });
@@ -9960,6 +10210,9 @@ $("quitBtn").addEventListener("click", quitRace);
 function toggleSound() {
   soundOn = !soundOn;
   $("soundBtn").textContent = soundOn ? "音 ON" : "音 OFF";
+  if (soundOn && !pageSilenced && audioCtx && audioCtx.state === "suspended") {
+    try { audioCtx.resume(); } catch (e) {}
+  }
   if (engineGain) engineGain.gain.value = 0;
   if (windGain) windGain.gain.value = 0;
   if (driftGain) driftGain.gain.value = 0;
@@ -11165,7 +11418,7 @@ updateRouteRecord();
    PeerJS + public-MQTT-signaled WebRTC transports below. The host's
    course/time/weather/top-speed settings and start signal are shared,
    and every car position is streamed 15 times a second. */
-var GAME_VERSION = "2026.12.30-3（接続診断つき）";
+var GAME_VERSION = "2026.12.30-4（接続診断つき）";
 var net = { peer: null, peerjs: null, conns: {}, host: false, code: "", myId: "",
             players: {}, sendTimer: 0, applyingStart: false, raceId: 0, retries: 0,
             attempt: 0, watchdog: null, mqtt: null, pcs: {},
@@ -14974,9 +15227,12 @@ function frame() {
 
     if (state === "countdown") {
       countdownT -= dt;
-      var c = Math.ceil(countdownT);
-      if (countdownT > 0 && c !== lastCount && c >= 1) {
-        lastCount = c; showCount(c); beep(440, 0.22, "square", 0.14);
+      if (countdownT > 0 && countdownT <= 3.0) {
+        var c = Math.max(1, Math.ceil(countdownT));
+        if (c !== lastCount) {
+          lastCount = c; showCount(c); beep(440, 0.22, "square", 0.14);
+          commentaryCount(c);
+        }
       }
       if (countdownT <= 0 && state === "countdown") {
         state = "racing"; showGo();
@@ -15062,7 +15318,8 @@ function frame() {
       var gr = gearAndRpm(kmh);
       var revving = state === "countdown" && (input.gas || autoGas);
       var rpm = revving ? 0.75 + Math.sin(elapsed * 22) * 0.12 : gr.rpm;
-      var active = soundOn && (state === "racing" || state === "countdown" || state === "finished");
+      var active = soundOn && !pageSilenced &&
+        (state === "racing" || state === "countdown" || state === "finished");
       var target = active ? 0.028 + rpm * 0.045 : 0;
       engineGain.gain.value = lerp(engineGain.gain.value, target, 0.14);
       var freq = 52 + rpm * 265 + (player.boosting ? 26 : 0);
@@ -15070,7 +15327,8 @@ function frame() {
       engineOsc2.frequency.value = freq * 0.5 + 2;
       if (engineFilter) engineFilter.frequency.value = 480 + rpm * 1750 + (player.boosting ? 500 : 0);
       if (driftGain) {
-        var screech = soundOn && drifting && Math.abs(player.speed) > 18 ? 0.032 : 0;
+        var screech = soundOn && !pageSilenced && drifting &&
+          Math.abs(player.speed) > 18 ? 0.032 : 0;
         driftGain.gain.value = lerp(driftGain.gain.value, screech, 0.18);
       }
       if (windGain) {
