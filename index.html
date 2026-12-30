@@ -216,7 +216,79 @@
   .tbtn.gas.auto { box-shadow: 0 0 22px rgba(0,200,120,.75); background: rgba(0,130,72,.78); }
   .tbtn.brake { width: 66px; height: 66px; font-size: 12px; background: rgba(130,30,26,.6); border-color: rgba(255,154,138,.8); }
   .tbtn.nitro { background: rgba(16,70,130,.62); border-color: rgba(120,200,255,.85); }
-  .tbtn.on, .tbtn.tilt-on { filter: brightness(1.7); transform: scale(.94); }
+  .tbtn { transform: translate(var(--tx, 0px), var(--ty, 0px)); }
+  .tbtn.on, .tbtn.tilt-on { filter: brightness(1.7);
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(.94); }
+  /* steering buttons fill from the bottom in proportion to the current
+     lock (or touch pressure), so how much you are turning is visible
+     under your thumb; full lock gets a gold rim */
+  .tbtn.steer { --fill: 0;
+    background: linear-gradient(to top, rgba(0,190,110,.82) calc(var(--fill) * 100%),
+      rgba(12,17,24,.62) calc(var(--fill) * 100%)); }
+  .tbtn.steer.max { border-color: #ffd98a;
+    box-shadow: 0 0 0 2px rgba(255,217,138,.8), 0 0 24px rgba(255,190,60,.7); }
+  .tbtn.steer.max small { color: #ffd98a; }
+  /* HUD steering meter inside the speed panel: the green zone is the
+     lock cap at the current speed (it shrinks as speed rises), the
+     needle is the lock right now */
+  .steer-meter { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+  .steer-meter .sm-lbl { font-size: 11px; font-weight: 800; letter-spacing: .08em;
+    color: #b9ffd2; white-space: nowrap; }
+  .sm-track { position: relative; flex: 1; min-width: 40px; height: 10px;
+    border-radius: 99px; background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.3); }
+  .sm-cap { position: absolute; top: 0; bottom: 0; left: 50%; width: 100%;
+    transform: translateX(-50%); border-radius: 99px; background: rgba(46,230,107,.32); }
+  .sm-center { position: absolute; top: -2px; bottom: -2px; left: 50%; width: 2px;
+    margin-left: -1px; background: rgba(255,255,255,.65); }
+  .sm-needle { position: absolute; top: 50%; left: 50%; width: 5px; height: 17px;
+    border-radius: 3px; background: #ffd98a; border: 1px solid rgba(0,0,0,.45);
+    transform: translate(-50%,-50%); box-shadow: 0 0 8px rgba(255,217,138,.7); }
+  .steer-meter .sm-val { min-width: 62px; text-align: right; font-size: 11.5px;
+    font-weight: 800; color: #fff; white-space: nowrap; }
+  #steerModeNote { display: none; margin-top: 4px; font-size: 10.5px;
+    font-weight: 800; color: #ffd98a; line-height: 1.4; }
+  #steerModeNote.show { display: block; }
+  #steerModeSeg button { flex: 1 1 21%; }
+  .key-assign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .key-assign-grid button {
+    min-height: 42px; padding: 4px 2px; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.3;
+    background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.28);
+    color: #dfe9f2; touch-action: manipulation;
+  }
+  .key-assign-grid button b { color: #7fd6a8; }
+  .key-assign-grid button.capturing { background: #00703c; border-color: #ffd98a; color: #fff; }
+  /* gear readout is keyboard-only: hidden on touch, shown while the
+     keyboard is the active input */
+  #gear { display: none; }
+  body.kbd-mode #gear { display: inline; }
+  body.kbd-mode #gear.manual { color: #ffd98a; }
+  body.touch-hidden .touch { display: none; }
+  /* touch-button position editing */
+  body.touch-edit #startOverlay { display: none; }
+  body.title.touch-edit .touch, body.touch-edit .touch { display: flex; }
+  body.touch-edit .tbtn { outline: 2px dashed rgba(255,217,138,.95);
+    outline-offset: 3px; cursor: grab; }
+  #touchEditBar {
+    position: fixed; z-index: 25; left: 50%; transform: translateX(-50%);
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    width: min(94vw, 560px); display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; justify-content: center; padding: 10px 12px;
+    border-radius: 14px; background: rgba(8,14,20,.92);
+    border: 1.5px solid rgba(255,217,138,.8); box-shadow: 0 14px 40px rgba(0,0,0,.6);
+  }
+  #touchEditBar[hidden] { display: none; }
+  #touchEditText { flex: 1 1 100%; text-align: center; font-size: 13.5px;
+    font-weight: 800; line-height: 1.55; color: #eef4fa; }
+  #touchEditBar button {
+    min-height: 46px; padding: 6px 22px; border-radius: 11px; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 800; color: #eef4fa;
+    background: rgba(255,255,255,.09); border: 1.5px solid rgba(255,255,255,.45);
+    touch-action: manipulation;
+  }
+  #touchEditDoneBtn { background: linear-gradient(180deg,#00a653,#00703c);
+    border-color: rgba(255,255,255,.85); color: #fff; }
 
 
   .overlay {
@@ -861,6 +933,10 @@
     #gear { font-size: 13px; }
     #grade { font-size: 9.5px; padding: 1px 6px; }
     #speedo .bar { height: 4px; margin-top: 3px; }
+    .steer-meter { margin-top: 5px; gap: 5px; }
+    .steer-meter .sm-lbl { font-size: 10px; }
+    .steer-meter .sm-val { min-width: 54px; font-size: 10.5px; }
+    #steerModeNote { font-size: 9.5px; margin-top: 3px; }
     /* P button sits just above the right touch buttons, clear of the
        speed panel above it */
     #pauseFab { width: 42px; height: 42px; font-size: 16px; right: 10px;
@@ -1132,6 +1208,13 @@
     font-family:inherit; font-size:15px; font-weight:900; color:#fff;
     background:rgba(8,14,20,.55); border:2px solid rgba(255,255,255,.55); }
   .sk-tbtn.on { background:rgba(0,112,60,.8); }
+  .sk-tbtn.steer-fill { --fill:0;
+    background:linear-gradient(to top, rgba(0,190,110,.85) calc(var(--fill) * 100%),
+      rgba(8,14,20,.55) calc(var(--fill) * 100%)); }
+  .sk-tbtn.steer-fill.max { border-color:#ffd98a;
+    box-shadow:0 0 0 2px rgba(255,217,138,.8), 0 0 22px rgba(255,190,60,.7); }
+  #skSteerMeter { width:170px; margin:5px 0 0 auto; }
+  #skSteerMeter .sm-val { min-width:56px; text-shadow:0 1px 6px rgba(0,0,0,.7); }
   .sk-tbtn.gas { background:rgba(0,112,60,.55); }
   .sk-tbtn.brake { background:rgba(160,30,30,.55); }
   .sk-tbtn.small { width:58px; height:58px; font-size:12px; align-self:center; }
@@ -1216,6 +1299,12 @@
     <div id="speedo">
       <div class="speed-line"><span class="speed-label">速度</span><span class="v num" id="speedV">0</span><span class="u">km/h</span><span id="gear" class="num">N</span><span id="grade" class="num">平坦</span></div>
       <div class="bar"><div id="rpmFill"></div></div>
+      <div class="steer-meter" aria-label="ハンドルの舵角">
+        <span class="sm-lbl">ハンドル</span>
+        <div class="sm-track"><div class="sm-cap" id="steerCapZone"></div><div class="sm-center"></div><div class="sm-needle" id="steerNeedle"></div></div>
+        <span class="sm-val num" id="steerVal">まっすぐ</span>
+      </div>
+      <div id="steerModeNote"></div>
     </div>
   </div>
 </div>
@@ -1236,6 +1325,12 @@
         <label for="commentaryVolumeRangePause">実況の音量 <span id="commentaryVolumeValPause" class="num">100%</span></label>
         <input id="commentaryVolumeRangePause" type="range" min="0" max="100" step="5" value="100" aria-label="実況の音量（0から100パーセント、0で無音）">
       </div>
+      <button class="tool-btn" id="steerModeBtnPause" type="button" style="grid-column: span 2">ハンドル方式：長押し調整（タップで切替）</button>
+      <div class="tool-volume">
+        <label for="steerSensRangePause">ステアリング感度 <span id="steerSensValPause" class="num">100%</span></label>
+        <input id="steerSensRangePause" type="range" min="50" max="200" step="5" value="100" aria-label="ステアリング感度（50から200パーセント）">
+      </div>
+      <button class="tool-btn" id="touchEditBtnPause" type="button" style="grid-column: span 2">タッチボタンの位置を調整</button>
       <button class="tool-btn" id="quitBtn" type="button">やめる</button>
     </div>
   </div>
@@ -1263,6 +1358,11 @@
 <div id="wrongWay">⚠ 逆走してるよ！</div>
 <div id="err"></div>
 
+<div id="touchEditBar" hidden>
+  <div id="touchEditText">ボタンをドラッグして好きな位置へ動かしてね</div>
+  <button type="button" id="touchEditResetBtn">この画面サイズの位置をリセット</button>
+  <button type="button" id="touchEditDoneBtn">完了</button>
+</div>
 <div class="touch" id="touch">
   <div class="side">
     <button class="tbtn brake" id="brakeBtn" type="button">ブレーキ</button>
@@ -1296,7 +1396,7 @@
       <button type="button" class="car-arrow next" id="carNextBtn" aria-label="次の車">▶</button>
       <div class="preview-hint">ドラッグで車を回せるよ　◀ ▶ で車種チェンジ</div>
       <div class="how preview-how">
-        <div><b>◀ 左　右 ▶</b>左右ボタン・ドラッグ<br>スマホの傾きでもOK</div>
+        <div><b>◀ 左　右 ▶</b>短く押すと少し、長押しで大きく<br>ドラッグ・スマホの傾きでもOK</div>
         <div><b>アクセル</b>オートONが初期設定<br>タップでON/OFF</div>
         <div><b>ニトロ</b>後ろにつく・ドリフト<br>ニアミスで溜まる</div>
       </div>
@@ -1323,8 +1423,8 @@
             <button type="button" data-preset="elim">脱落レース<small>30秒ごとに最下位が脱落</small></button>
           </div>
         </div>
-        <div class="home-note">操作は左右ボタン（またはドラッグ・スマホの傾き）だけ。アクセルはオートONが初期設定だよ。実況と解説の2人がずっと喋って盛り上げるよ（音声と字幕は別々にON/OFFできるよ）。</div>
-        <span class="version-badge">版：2026.12.30-6（接続診断つき）</span>
+        <div class="home-note">操作は左右ボタン（短く押すと少し曲がり、長押しで大きく曲がる。ドラッグ・スマホの傾きでもOK）だけ。アクセルはオートONが初期設定だよ。実況と解説の2人がずっと喋って盛り上げるよ（音声と字幕は別々にON/OFFできるよ）。</div>
+        <span class="version-badge">版：2026.12.30-8（接続診断つき）</span>
       </div>
 
       <!-- ===== page 1 : car ===== -->
@@ -1525,6 +1625,34 @@
               <button type="button" data-tilt="1" aria-pressed="false">スマホの傾き<small>傾けてハンドル</small></button>
             </div>
             <div class="info-line" id="tiltInfo">傾きを選ぶと、センサーの許可を求められることがあるよ。レース開始時の持ち方が「まっすぐ」になるから、横向きでまっすぐ持ってスタートしてね。ボタンもそのまま使えるよ。</div>
+            <div class="mini-lbl" style="margin-top:10px">左右ボタンで「どのくらい曲がるか」の決め方</div>
+            <div class="seg wrap" id="steerModeSeg" role="group" aria-label="左右ボタンの舵角の決め方">
+              <button type="button" data-steermode="classic" aria-pressed="false">今まで通り<small>押したらすぐ全開</small></button>
+              <button type="button" data-steermode="hold" aria-pressed="true">長押し調整<small>押す長さで舵角</small></button>
+              <button type="button" data-steermode="pressure" aria-pressed="false">押す強さ調整<small>圧力対応端末のみ</small></button>
+              <button type="button" data-steermode="steps" aria-pressed="false">数字キー段階<small>1〜9の強さで曲がる</small></button>
+            </div>
+            <div class="mini-lbl" style="margin-top:8px">ステアリング感度（切れの速さ・長押し／圧力共通）　<span id="steerSensVal" class="num">100%</span></div>
+            <input id="steerSensRange" type="range" min="50" max="200" step="5" value="100" aria-label="ステアリング感度（50から200パーセント）">
+            <div class="info-line" id="steerModeInfo"></div>
+            <div class="mini-lbl" style="margin-top:10px">キー割り当て（ボタンを押してから、使いたいキーを押す）</div>
+            <div class="key-assign-grid" id="levelKeyGrid" aria-label="数字キー段階のキー割り当て"></div>
+            <div class="key-assign-grid" id="gearKeyGrid" aria-label="ギアのキー割り当て"></div>
+            <div class="net-btns">
+              <button type="button" id="keyAssignResetBtn">キー割り当てを初期に戻す</button>
+            </div>
+            <div class="info-line">ギア（1速〜7速）はキーボード操作中だけ表示・操作できるよ（初期設定： , でギア下げ、 . でギア上げ、 N でオートに戻す）。手動ギアでは低いギアほど加速が強く、ギアごとの最高速度で頭打ちになるよ。タッチ操作の画面ではギア表示は消えるよ。</div>
+            <div class="mini-lbl" style="margin-top:10px">タッチボタンの表示</div>
+            <div class="seg" id="touchVisSeg" role="group" aria-label="タッチボタンの表示">
+              <button type="button" data-touchvis="auto" aria-pressed="true">自動<small>キー操作で消える</small></button>
+              <button type="button" data-touchvis="always" aria-pressed="false">常時表示<small>いつも出す</small></button>
+              <button type="button" data-touchvis="never" aria-pressed="false">常時非表示<small>キー専用</small></button>
+            </div>
+            <div class="info-line">自動では、キーボードで操作し始めるとタッチボタンが消えて、画面にタッチすると再表示されるよ。</div>
+            <div class="net-btns">
+              <button type="button" id="touchEditBtn" class="primary">タッチボタンの位置を調整</button>
+            </div>
+            <div class="info-line">スマホ・タブレット向け。ボタンをドラッグして好きな位置へ動かせるよ。位置は画面サイズ（スマホ／タブレット・縦／横）ごとに保存されるよ。</div>
           </div>
 <div class="setting">
             <div class="lbl">対戦形式</div>
@@ -1575,7 +1703,7 @@
           </div>
 <div class="setting span2 online-setting">
             <div class="lbl">友達とリアルタイム対戦（最大6人・常時サーバー）</div>
-            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-6（接続診断つき）</div>
+            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-8（接続診断つき）</div>
             <div class="info-line">対戦は常時起動している部屋サーバー経由だよ。誰かのスマホをサーバーにする必要はなく、時間の指定もないから、いつでも部屋を作って友達を呼べるよ。認証はないので、部屋コードを知っている人は入れるよ。コードは公開せず、友達にだけ教えてね。栄ドロケイも同じ部屋で対戦できるよ（部屋に入った状態で、トップの「名古屋・栄ドロケイ」→「警察で追う／泥棒で逃げる」をホストが押すと全員で開始）。</div>
             <label class="lbl" for="roomCode" style="display:block;margin-top:10px">部屋コード</label>
             <div class="grid2">
@@ -1600,7 +1728,7 @@
         <details class="rival-names about-game">
           <summary>このゲームについて・操作キー</summary>
           <p id="introText">日本の高速道路を全国から選べるよ。</p>
-          <div class="keys">キーボード： <kbd>←</kbd><kbd>→</kbd> ハンドル　<kbd>↑</kbd> アクセル　<kbd>G</kbd> オート切替　<kbd>↓</kbd> ブレーキ　<kbd>Shift</kbd> ドリフト　<kbd>Space</kbd> ニトロ（PIT内では自動ピットイン、ピット中にもう一度押すと入れた分だけで出発）　<kbd>B</kbd> ピットイン／出発　<kbd>C</kbd> カメラ（低い・高い・運転席目線）　<kbd>P</kbd> 一時停止メニュー（やめる・カメラ・音・交通・傾き・実況）　<kbd>V</kbd> 実況の音声ON/OFF　<kbd>J</kbd> 字幕ON/OFF　<kbd>Q</kbd> やめる　<kbd>H</kbd> クラクション　<kbd>T</kbd> 傾き操作　燃料0・ダメージ耐久0になった瞬間にスペクテーターになって、◀ ▶キーやボタンで他の車を見られるよ</div>
+          <div class="keys">キーボード： <kbd>←</kbd><kbd>→</kbd> ハンドル（長押しで舵角調整）　<kbd>↑</kbd> アクセル　<kbd>G</kbd> オート切替　<kbd>↓</kbd> ブレーキ　<kbd>Shift</kbd> ドリフト　<kbd>Space</kbd> ニトロ（PIT内では自動ピットイン、ピット中にもう一度押すと入れた分だけで出発）　<kbd>B</kbd> ピットイン／出発　<kbd>C</kbd> カメラ（低い・高い・運転席目線）　<kbd>P</kbd> 一時停止メニュー（やめる・カメラ・音・交通・傾き・実況）　<kbd>V</kbd> 実況の音声ON/OFF　<kbd>J</kbd> 字幕ON/OFF　<kbd>Q</kbd> やめる　<kbd>H</kbd> クラクション　<kbd>T</kbd> 傾き操作　<kbd>1</kbd>〜<kbd>9</kbd>＋<kbd>←</kbd><kbd>→</kbd> 数字キー段階の強さ　<kbd>,</kbd> ギア下げ　<kbd>.</kbd> ギア上げ　<kbd>N</kbd> ギアをオートに戻す　燃料0・ダメージ耐久0になった瞬間にスペクテーターになって、◀ ▶キーやボタンで他の車を見られるよ</div>
           <div class="credit">コース形状：国土交通省 国土数値情報「高速道路時系列データ」（2025年版）を簡略化して読み込み。山道・田舎コースと一部区間はOpenStreetMapの経路（やまなみハイウェイは県道11号の実経路）。地下コースは実形状から地下区間を切り出したもの（山手トンネル＝中央環状線、東山トンネル・吹上東〜高針の地下区間＝名古屋高速2号東山線、猿投山トンネル・愛岐トンネル＝東海環状自動車道）。標高：Open-Meteoの地形標高から推定。車種の性能はゲーム用に特徴づけたものだよ。「★架空ギミック」と「★サーキット周回」のコースだけは実在しない運転技術テスト用の架空コースだよ（サーキットは閉じたコースを何周も回る別モード）。</div>
         </details>
       </div>
@@ -1685,12 +1813,17 @@
   <div id="skSpeed"><span id="skSpeedVal">0</span> <small>km/h</small>
     <div id="skCarName"></div>
     <div id="skNitroTrack"><div id="skNitroBar"></div><span>ニトロ</span></div>
+    <div class="steer-meter" id="skSteerMeter" aria-label="ハンドルの舵角">
+      <span class="sm-lbl">ハンドル</span>
+      <div class="sm-track"><div class="sm-cap" id="skSteerCapZone"></div><div class="sm-center"></div><div class="sm-needle" id="skSteerNeedle"></div></div>
+      <span class="sm-val num" id="skSteerVal">まっすぐ</span>
+    </div>
   </div>
   <div id="skCredit">建物：国土交通省 Project PLATEAU（名古屋市2022）／道路・信号 © OpenStreetMap contributors (ODbL)</div>
   <div class="sk-touch">
     <div class="grp">
-      <button type="button" class="sk-tbtn" id="skLeftBtn" aria-label="左に曲がる">◀ 左</button>
-      <button type="button" class="sk-tbtn" id="skRightBtn" aria-label="右に曲がる">右 ▶</button>
+      <button type="button" class="sk-tbtn steer-fill" id="skLeftBtn" aria-label="左に曲がる">◀ 左</button>
+      <button type="button" class="sk-tbtn steer-fill" id="skRightBtn" aria-label="右に曲がる">右 ▶</button>
     </div>
     <div class="grp">
       <button type="button" class="sk-tbtn small" id="skDriftBtn">ドリフト</button>
@@ -8491,13 +8624,642 @@ function setAutoGas(on, announce) {
   $("gasState").textContent = autoGas ? "オート ON" : "長押し / タップ";
   if (announce) toast(autoGas ? "オートアクセル ON" : "オートアクセル OFF（長押しで加速）");
 }
-function steerInputValue() {
-  return clamp((input.left ? 1 : 0) - (input.right ? 1 : 0) + dragSteer + tiltSteer, -1, 1);
+/* ================= analog steering (buttons / keys / pressure / pad) =================
+   Three selectable ways for the ◀ ▶ buttons to decide how much the car
+   turns in a curve, instead of always full lock:
+   - classic:  press = full lock immediately (the old behaviour)
+   - hold:     the longer you hold, the more lock (short tap = a little,
+               long hold = a lot); releasing eases back to straight
+   - pressure: touch/pen pressure decides the lock on devices that report
+               real varying pressure; elsewhere it falls back to hold
+               timing and says so in the HUD and the settings
+   Keyboard keys only send on/off (no strength), so keys always use the
+   hold timing. A connected gamepad's left stick is analog either way.
+   In hold/pressure the lock cap shrinks with speed (full lock up to
+   60km/h, 60% from 260km/h) so fast curves stay stable while slow
+   corners still get full lock; drifting always allows full lock.
+   Drag and tilt steering are unchanged and add on top. The choice and
+   the sensitivity are kept on this device. */
+var STEER_MODE_KEY = "egp-steer-mode", STEER_SENS_KEY = "egp-steer-sens";
+var steerMode = (function () {
+  try {
+    var m = window.localStorage.getItem(STEER_MODE_KEY);
+    return m === "classic" || m === "pressure" || m === "steps" ? m : "hold";
+  } catch (e) { return "hold"; }
+})();
+var steerSens = (function () {
+  try {
+    var v = parseFloat(window.localStorage.getItem(STEER_SENS_KEY));
+    return isFinite(v) ? clamp(v, 0.5, 2) : 1;
+  } catch (e) { return 1; }
+})();
+/* signed lock from buttons/keys: + = left, - = right; cap = speed cap */
+var mainSteer = { v: 0, cap: 1 };
+var steerLevel = 5; /* 数字キー段階の強さ 1..9 (steps mode) */
+var steerPressure = { left: 0, right: 0 }; /* live pressure per button */
+var pressureSeen = false; /* device proved it reports varying pressure */
+var pressureMin = 1, pressureMax = 0;
+var gamepadSteer = 0, gamepadConnected = false;
+function steerCapForSpeed(speedMps, driftingNow) {
+  if (driftingNow) return 1;
+  var kmh = Math.abs(speedMps || 0) * 3.6;
+  return clamp(1 - Math.max(0, kmh - 60) / 200 * 0.4, 0.6, 1);
 }
+function moveToward(v, target, maxDelta) {
+  if (v < target) return Math.min(target, v + maxDelta);
+  return Math.max(target, v - maxDelta);
+}
+/* One step of button/key steering into state {v, cap}. left/right are
+   held booleans; pLeft/pRight are live touch pressure 0..1. Shared with
+   the Sakae dorokei mode through the __egp bridge. */
+function stepAnalogSteer(st, dt, speedMps, left, right, pLeft, pRight, driftingNow) {
+  var dir = (left ? 1 : 0) - (right ? 1 : 0);
+  st.cap = steerMode === "classic" ? 1 : steerCapForSpeed(speedMps, driftingNow);
+  if (steerMode === "classic") { st.v = dir; return st.v; }
+  if (dir === 0) {
+    /* release: ease back to straight, quickly but smoothly */
+    st.v *= Math.exp(-dt / 0.15);
+    if (Math.abs(st.v) < 0.012) st.v = 0;
+    return st.v;
+  }
+  if (steerMode === "steps") {
+    /* 数字キー段階: lock = chosen level / 9 of the cap, reached quickly */
+    var targetSteps = dir * st.cap * (steerLevel / 9);
+    st.v = moveToward(st.v, targetSteps, 6.5 * steerSens * dt);
+    return st.v;
+  }
+  var p = dir > 0 ? pLeft : pRight;
+  if (steerMode === "pressure" && pressureSeen && p > 0) {
+    var mag = Math.pow(clamp((p - 0.04) / 0.72, 0, 1), 0.9);
+    var target = dir * Math.min(st.cap, mag * steerSens);
+    st.v = moveToward(st.v, target, 7 * steerSens * dt);
+    return st.v;
+  }
+  /* Hold timing (also the pressure-mode fallback, and always for keys):
+     about 0.53s of holding reaches full lock at sensitivity 100%, so a
+     short tap only nudges the car and a long hold turns it hard.
+     Reversing direction winds faster so counter-steering stays sharp. */
+  var rate = 1.9 * steerSens;
+  if (st.v !== 0 && Math.sign(st.v) !== dir) rate *= 1.9;
+  st.v = moveToward(st.v, dir * st.cap, rate * dt);
+  return st.v;
+}
+function noteSteerPressure(e) {
+  if (!e || (e.pointerType !== "touch" && e.pointerType !== "pen")) return;
+  var p = +e.pressure || 0;
+  if (p <= 0) return;
+  if (p < pressureMin) pressureMin = p;
+  if (p > pressureMax) pressureMax = p;
+  if (!pressureSeen && pressureMax - pressureMin > 0.07) {
+    pressureSeen = true;
+    updateSteerUi();
+  }
+}
+function pollGamepad() {
+  gamepadSteer = 0;
+  var was = gamepadConnected;
+  gamepadConnected = false;
+  try {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : null;
+    if (pads) {
+      for (var i = 0; i < pads.length; i++) {
+        var pad = pads[i];
+        if (!pad || !pad.connected) continue;
+        gamepadConnected = true;
+        var ax = pad.axes && pad.axes.length ? +pad.axes[0] || 0 : 0;
+        var dz = 0.12;
+        if (Math.abs(ax) > dz) {
+          var t = (Math.abs(ax) - dz) / (1 - dz);
+          gamepadSteer = -Math.sign(ax) * Math.pow(t, 1.15); /* +steer is left */
+        }
+        break;
+      }
+    }
+  } catch (e) {}
+  if (gamepadConnected !== was) updateSteerUi();
+}
+function steerInputValue() {
+  return clamp(mainSteer.v + dragSteer + tiltSteer + gamepadSteer, -1, 1);
+}
+function resetButtonSteer() {
+  if (!mainSteer) return;
+  mainSteer.v = 0; mainSteer.cap = 1;
+  steerPressure.left = 0; steerPressure.right = 0;
+  updateSteerVisuals();
+}
+function updateButtonSteer(dt) {
+  stepAnalogSteer(mainSteer, dt, player ? player.speed : 0,
+    input.left, input.right, steerPressure.left, steerPressure.right, drifting);
+  updateSteerVisuals();
+}
+/* Button fill + HUD meter: fill is lock as a share of the current cap,
+   so a full button (gold rim) always means "as much as it will turn
+   right now", even when the speed cap has shrunk the lock. */
+var steerVisCache = { l: -1, r: -1, needle: -999, val: "", cap: -1 };
+function steerFillFor(v, cap) {
+  return clamp(Math.abs(v) / Math.max(cap, 0.01), 0, 1);
+}
+function updateSteerVisuals() {
+  if (!mainSteer) return;
+  var cap = mainSteer.cap || 1;
+  var fillL = mainSteer.v > 0 ? steerFillFor(mainSteer.v, cap) : 0;
+  var fillR = mainSteer.v < 0 ? steerFillFor(mainSteer.v, cap) : 0;
+  var lb = $("leftBtn"), rb = $("rightBtn");
+  if (Math.abs(fillL - steerVisCache.l) > 0.004) {
+    steerVisCache.l = fillL;
+    lb.style.setProperty("--fill", fillL.toFixed(3));
+  }
+  if (Math.abs(fillR - steerVisCache.r) > 0.004) {
+    steerVisCache.r = fillR;
+    rb.style.setProperty("--fill", fillR.toFixed(3));
+  }
+  lb.classList.toggle("max", fillL >= 0.985 && input.left);
+  rb.classList.toggle("max", fillR >= 0.985 && input.right);
+  var total = steerInputValue();
+  var pct = Math.round(steerFillFor(total, cap) * 100);
+  var needle = 50 - total * 46;
+  if (Math.abs(needle - steerVisCache.needle) > 0.2) {
+    steerVisCache.needle = needle;
+    $("steerNeedle").style.left = needle.toFixed(1) + "%";
+  }
+  if (Math.abs(cap - steerVisCache.cap) > 0.01) {
+    steerVisCache.cap = cap;
+    $("steerCapZone").style.width = (cap * 100).toFixed(0) + "%";
+  }
+  var label = pct < 3 ? "まっすぐ" : (total > 0 ? "左 " : "右 ") + pct + "%";
+  if (label !== steerVisCache.val) {
+    steerVisCache.val = label;
+    $("steerVal").textContent = label;
+  }
+}
+var STEER_MODE_LABELS = { classic: "今まで通り", hold: "長押し調整",
+  pressure: "押す強さ調整", steps: "数字キー段階" };
+function updateSteerUi() {
+  Array.prototype.forEach.call($("steerModeSeg").querySelectorAll("button"),
+    function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.steermode === steerMode));
+    });
+  var pct = Math.round(steerSens * 100);
+  [["steerSensRange", "steerSensVal"],
+   ["steerSensRangePause", "steerSensValPause"]].forEach(function (ids) {
+    var r = $(ids[0]), v = $(ids[1]);
+    if (r && +r.value !== pct) r.value = String(pct);
+    if (v) v.textContent = pct + "%";
+  });
+  var modeBtn = $("steerModeBtnPause");
+  if (modeBtn) modeBtn.textContent =
+    "ハンドル方式：" + STEER_MODE_LABELS[steerMode] + "（タップで切替）";
+  var info;
+  if (steerMode === "classic")
+    info = "今まで通り：押した瞬間に全開まで切れるよ。";
+  else if (steerMode === "hold")
+    info = "長押し調整：短くタップすると少しだけ、長く押すほど大きく曲がるよ。" +
+      "離すと滑らかにまっすぐへ戻るよ。速度が高いほど舵角の上限が下がって安定するよ" +
+      "（低速では大きく切れる）。ボタンの中の緑の満ち具合と、速度計のハンドルメーターで" +
+      "今の舵角が分かるよ。";
+  else if (steerMode === "steps")
+    info = "数字キー段階：数字キー（初期設定1〜9）を押しながら左右キーで、" +
+      "数字に応じた強さ（1=少し、9=最大）で曲がるよ。左右ボタンも今の段階の強さで" +
+      "曲がるよ。段階のキーは下のキー割り当てで他のキーにも変えられるよ。";
+  else if (pressureSeen)
+    info = "押す強さ調整：この端末はタッチ圧が取れるよ。弱く押すと少し、強く押すと" +
+      "大きく曲がるよ。速度が高いほど舵角の上限は下がるよ。";
+  else
+    info = "押す強さ調整：この端末ではタッチ圧が取れないみたいなので、自動で" +
+      "長押し調整に切り替えて動いてるよ（圧力が取れる端末では強さで調整できるよ）。";
+  info += "キーボードは強さ非対応（オン/オフのみ）なので、長押し時間で舵角を調整するよ。" +
+    "ゲームパッドがつながっていれば左スティックの倒し具合でも曲がれるよ。" +
+    "感度は長押し・圧力共通だよ。";
+  $("steerModeInfo").textContent = info;
+  var note = "";
+  if (steerMode === "steps")
+    note = "数字キー段階：強さ " + steerLevel + "/9（数字キーで変更）";
+  if (steerMode === "pressure")
+    note = pressureSeen ? "押す強さで舵角調整中"
+      : "この端末は圧力が取れないため、長押し調整で動いてるよ";
+  if (gamepadConnected)
+    note += (note ? "／" : "") + "ゲームパッド接続中：左スティックで調整";
+  var noteEl = $("steerModeNote");
+  noteEl.textContent = note;
+  noteEl.classList.toggle("show", !!note);
+}
+function setSteerMode(m, announce) {
+  if (m !== "classic" && m !== "hold" && m !== "pressure" && m !== "steps") return;
+  steerMode = m;
+  try { window.localStorage.setItem(STEER_MODE_KEY, m); } catch (e) {}
+  resetButtonSteer();
+  updateSteerUi();
+  if (announce) toast("ハンドル方式：" + STEER_MODE_LABELS[m] +
+    (m === "pressure" && !pressureSeen ? "（圧力が取れない端末では長押し調整）" : ""));
+}
+function setSteerSens(v, announce) {
+  steerSens = clamp(isFinite(v) ? v : 1, 0.5, 2);
+  try { window.localStorage.setItem(STEER_SENS_KEY, String(steerSens)); } catch (e) {}
+  updateSteerUi();
+  if (announce) toast("ステアリング感度：" + Math.round(steerSens * 100) + "%");
+}
+Array.prototype.forEach.call($("steerModeSeg").querySelectorAll("button"),
+  function (b) {
+    b.addEventListener("click", function () {
+      initAudio();
+      setSteerMode(b.dataset.steermode, true);
+    });
+  });
+$("steerModeBtnPause").addEventListener("click", function () {
+  initAudio();
+  setSteerMode(steerMode === "hold" ? "pressure"
+    : steerMode === "pressure" ? "steps"
+    : steerMode === "steps" ? "classic" : "hold", true);
+});
+["steerSensRange", "steerSensRangePause"].forEach(function (id) {
+  var r = $(id);
+  if (!r) return;
+  r.addEventListener("input", function () { setSteerSens(+r.value / 100, false); });
+  r.addEventListener("change", function () {
+    initAudio();
+    setSteerSens(+r.value / 100, true);
+  });
+});
+updateSteerUi();
+updateSteerVisuals();
+
+/* ================= key remapping: level keys + gear keys =================
+   数字キー段階 levels 1..9 and the manual-gear keys can be rebound to
+   other keys from the settings; assignments are kept on this device.
+   Keys already used for driving/menus cannot be taken over. */
+var LEVEL_KEYS_KEY = "egp-level-keys", GEAR_KEYS_KEY = "egp-gear-keys";
+var STEER_LEVEL_KEY = "egp-steer-level";
+var DEFAULT_LEVEL_KEYS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
+  "Digit6", "Digit7", "Digit8", "Digit9"];
+var DEFAULT_GEAR_KEYS = { up: "Period", down: "Comma", auto: "KeyN" };
+var levelKeys = (function () {
+  try {
+    var a = JSON.parse(window.localStorage.getItem(LEVEL_KEYS_KEY) || "null");
+    if (Array.isArray(a) && a.length === 9 &&
+        a.every(function (c) {
+          return typeof c === "string" && /^[A-Za-z0-9]+$/.test(c);
+        })) return a;
+  } catch (e) {}
+  return DEFAULT_LEVEL_KEYS.slice();
+})();
+var gearKeys = (function () {
+  try {
+    var o = JSON.parse(window.localStorage.getItem(GEAR_KEYS_KEY) || "null");
+    if (o && [o.up, o.down, o.auto].every(function (c) {
+          return typeof c === "string" && /^[A-Za-z0-9]+$/.test(c);
+        })) return o;
+  } catch (e) {}
+  return { up: DEFAULT_GEAR_KEYS.up, down: DEFAULT_GEAR_KEYS.down,
+    auto: DEFAULT_GEAR_KEYS.auto };
+})();
+steerLevel = (function () {
+  try {
+    var v = parseInt(window.localStorage.getItem(STEER_LEVEL_KEY), 10);
+    return v >= 1 && v <= 9 ? v : 5;
+  } catch (e) { return 5; }
+})();
+var heldLevels = [];
+updateSteerUi(); /* reflect the restored 数字キー段階 level in the HUD note */
+var keyCapture = null; /* {kind:"level",level:n} | {kind:"gear",action:"up"} */
+var RESERVED_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+  "Space", "Enter", "Escape", "ShiftLeft", "ShiftRight", "KeyA", "KeyD",
+  "KeyW", "KeyS", "KeyG", "KeyC", "KeyP", "KeyQ", "KeyM", "KeyV", "KeyJ",
+  "KeyH", "KeyT", "KeyR", "KeyB"];
+function keyLabel(code) {
+  if (!code) return "?";
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  if (/^Numpad[0-9]$/.test(code)) return "Num" + code.slice(6);
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  var names = { Period: ".", Comma: ",", Slash: "/", Semicolon: ";",
+    Quote: "'", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+    Minus: "-", Equal: "=", Backquote: "`", Tab: "Tab",
+    PageUp: "PgUp", PageDown: "PgDn", Home: "Home", End: "End",
+    Insert: "Ins", Delete: "Del", ControlLeft: "Ctrl左",
+    ControlRight: "Ctrl右", AltLeft: "Alt左", AltRight: "Alt右" };
+  return names[code] || code;
+}
+function saveKeyAssignments() {
+  try {
+    window.localStorage.setItem(LEVEL_KEYS_KEY, JSON.stringify(levelKeys));
+    window.localStorage.setItem(GEAR_KEYS_KEY, JSON.stringify(gearKeys));
+  } catch (e) {}
+}
+function updateKeyAssignUi() {
+  var grid = $("levelKeyGrid");
+  if (grid && !grid.children.length) {
+    for (var lv = 1; lv <= 9; lv++) {
+      (function (level) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.dataset.level = String(level);
+        b.addEventListener("click", function () {
+          initAudio();
+          keyCapture = { kind: "level", level: level };
+          updateKeyAssignUi();
+          toast("強さ" + level + "に割り当てたいキーを押してね（Escで取消）");
+        });
+        grid.appendChild(b);
+      })(lv);
+    }
+  }
+  if (grid) Array.prototype.forEach.call(grid.children, function (b) {
+    var level = +b.dataset.level;
+    var capturing = keyCapture && keyCapture.kind === "level" &&
+      keyCapture.level === level;
+    b.classList.toggle("capturing", !!capturing);
+    b.innerHTML = capturing ? "強さ" + level + "：<b>キー入力待ち…</b>"
+      : "強さ" + level + "：<b>" + keyLabel(levelKeys[level - 1]) + "</b>";
+  });
+  var ggrid = $("gearKeyGrid");
+  var gearDefs = [["down", "ギア下げ"], ["up", "ギア上げ"], ["auto", "ギアをオートに"]];
+  if (ggrid && !ggrid.children.length) {
+    gearDefs.forEach(function (def) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.gearAction = def[0];
+      b.addEventListener("click", function () {
+        initAudio();
+        keyCapture = { kind: "gear", action: def[0] };
+        updateKeyAssignUi();
+        toast(def[1] + "に割り当てたいキーを押してね（Escで取消）");
+      });
+      ggrid.appendChild(b);
+    });
+  }
+  if (ggrid) Array.prototype.forEach.call(ggrid.children, function (b) {
+    var action = b.dataset.gearAction;
+    var label = action === "down" ? "ギア下げ"
+      : action === "up" ? "ギア上げ" : "ギアをオートに";
+    var capturing = keyCapture && keyCapture.kind === "gear" &&
+      keyCapture.action === action;
+    b.classList.toggle("capturing", !!capturing);
+    b.innerHTML = capturing ? label + "：<b>キー入力待ち…</b>"
+      : label + "：<b>" + keyLabel(gearKeys[action]) + "</b>";
+  });
+}
+function assignCapturedKey(code) {
+  if (!keyCapture) return;
+  if (RESERVED_KEYS.indexOf(code) >= 0) {
+    toast("そのキーは他の操作で使ってるから割り当てられないよ");
+    return;
+  }
+  /* swap with whoever currently owns this key, so nothing is lost */
+  var slots = [];
+  levelKeys.forEach(function (c, i) {
+    slots.push({ get: function () { return levelKeys[i]; },
+      set: function (v) { levelKeys[i] = v; } });
+  });
+  ["up", "down", "auto"].forEach(function (a) {
+    slots.push({ get: function () { return gearKeys[a]; },
+      set: function (v) { gearKeys[a] = v; } });
+  });
+  var mine = keyCapture.kind === "level"
+    ? slots[keyCapture.level - 1]
+    : slots[9 + ["up", "down", "auto"].indexOf(keyCapture.action)];
+  var oldCode = mine.get();
+  slots.forEach(function (slot) {
+    if (slot !== mine && slot.get() === code) slot.set(oldCode);
+  });
+  mine.set(code);
+  saveKeyAssignments();
+  toast("割り当てたよ：" + keyLabel(code));
+}
+$("keyAssignResetBtn").addEventListener("click", function () {
+  initAudio();
+  levelKeys = DEFAULT_LEVEL_KEYS.slice();
+  gearKeys = { up: DEFAULT_GEAR_KEYS.up, down: DEFAULT_GEAR_KEYS.down,
+    auto: DEFAULT_GEAR_KEYS.auto };
+  keyCapture = null;
+  saveKeyAssignments();
+  updateKeyAssignUi();
+  toast("キー割り当てを初期に戻したよ");
+});
+updateKeyAssignUi();
+function levelForCode(code) {
+  var idx = levelKeys.indexOf(code);
+  if (idx >= 0) return idx + 1;
+  var m = /^Numpad([1-9])$/.exec(code || "");
+  return m ? +m[1] : 0;
+}
+function setSteerLevel(lv) {
+  steerLevel = clamp(lv, 1, 9);
+  try { window.localStorage.setItem(STEER_LEVEL_KEY, String(steerLevel)); }
+  catch (e) {}
+  updateSteerUi();
+}
+/* returns true when the key was a level key (shared with Sakae mode) */
+function levelKeyEvent(code, isDown) {
+  var lv = levelForCode(code);
+  if (!lv) return false;
+  if (isDown) {
+    if (heldLevels.indexOf(lv) < 0) heldLevels.push(lv);
+    setSteerLevel(lv);
+  } else {
+    heldLevels = heldLevels.filter(function (x) { return x !== lv; });
+    if (heldLevels.length) setSteerLevel(heldLevels[heldLevels.length - 1]);
+  }
+  return true;
+}
+
+/* ================= manual gear (keyboard only) =================
+   Pressing the gear keys switches from auto to a manual 1..7 gearbox:
+   low gears pull harder, each gear has its own top speed (scaled to the
+   car's effective top speed), and downshifting far too early engine-
+   brakes hard. The gear readout only shows while the keyboard is the
+   active input, so touch screens stay uncluttered. */
+var manualGear = 0; /* 0 = auto, 1..7 = manual */
+var GEAR_TORQUE = [1.45, 1.30, 1.18, 1.08, 1.0, 0.94, 0.90];
+function gearTopKmh(gear) {
+  return effectiveTopKmh(playerCar) * GEAR_TOPS[gear - 1] / 320;
+}
+function shiftGear(delta) {
+  var wasAuto = manualGear === 0;
+  var cur = manualGear;
+  if (wasAuto) {
+    cur = parseInt(gearAndRpm(player ? player.speed * 3.6 : 0).gear, 10);
+    if (!isFinite(cur) || cur < 1) cur = 1;
+  }
+  manualGear = clamp(cur + delta, 1, 7);
+  if (state === "racing" || state === "countdown") {
+    beep(delta > 0 ? 660 : 440, 0.09, "square", 0.05);
+    if (wasAuto) toast("手動ギア：" + manualGear + "速（" +
+      keyLabel(gearKeys.down) + "下げ／" + keyLabel(gearKeys.up) + "上げ／" +
+      keyLabel(gearKeys.auto) + "でオート）");
+  }
+  if (typeof scheduleSaveSelections === "function") scheduleSaveSelections();
+}
+function setGearAuto() {
+  if (!manualGear) return;
+  manualGear = 0;
+  if (state === "racing" || state === "countdown") toast("ギア：オート");
+  if (typeof scheduleSaveSelections === "function") scheduleSaveSelections();
+}
+
+/* ================= touch buttons: auto-hide + position editing ================= */
+var TOUCH_VIS_KEY = "egp-touch-vis", TOUCH_POS_KEY = "egp-touch-pos";
+var touchVisMode = (function () {
+  try {
+    var m = window.localStorage.getItem(TOUCH_VIS_KEY);
+    return m === "always" || m === "never" ? m : "auto";
+  } catch (e) { return "auto"; }
+})();
+var lastInputKind = "touch"; /* "touch" | "keyboard" */
+function applyTouchVis() {
+  document.body.classList.toggle("kbd-mode", lastInputKind === "keyboard");
+  var hidden = touchVisMode === "never" ||
+    (touchVisMode === "auto" && lastInputKind === "keyboard");
+  document.body.classList.toggle("touch-hidden", hidden && !touchEditMode);
+  Array.prototype.forEach.call($("touchVisSeg").querySelectorAll("button"),
+    function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.touchvis === touchVisMode));
+    });
+}
+function noteInputKind(kind) {
+  if (lastInputKind === kind) return;
+  lastInputKind = kind;
+  applyTouchVis();
+}
+Array.prototype.forEach.call($("touchVisSeg").querySelectorAll("button"),
+  function (b) {
+    b.addEventListener("click", function () {
+      initAudio();
+      touchVisMode = b.dataset.touchvis;
+      try { window.localStorage.setItem(TOUCH_VIS_KEY, touchVisMode); }
+      catch (e) {}
+      applyTouchVis();
+      toast("タッチボタン表示：" +
+        (touchVisMode === "auto" ? "自動（キー操作で消える）"
+          : touchVisMode === "always" ? "常時表示" : "常時非表示"));
+    });
+  });
+document.addEventListener("pointerdown", function (e) {
+  if (e.pointerType === "touch" || e.pointerType === "pen")
+    noteInputKind("touch");
+}, true);
+
+var TOUCH_BTN_IDS = ["leftBtn", "rightBtn", "gasBtn", "brakeBtn",
+  "driftBtn", "nitroBtn", "hornBtn"];
+var touchPosData = (function () {
+  try {
+    var o = JSON.parse(window.localStorage.getItem(TOUCH_POS_KEY) || "null");
+    if (o && typeof o === "object") return o;
+  } catch (e) {}
+  return {};
+})();
+var touchEditMode = false, touchEditFromPause = false;
+function touchBucket() {
+  var w = window.innerWidth, h = window.innerHeight;
+  var size = w < 600 ? "phone" : w < 1024 ? "tablet" : "pc";
+  return size + "-" + (w >= h ? "land" : "port");
+}
+function touchBucketLabel() {
+  var b = touchBucket();
+  var size = b.indexOf("phone") === 0 ? "スマホ"
+    : b.indexOf("tablet") === 0 ? "タブレット" : "PC";
+  return size + (b.indexOf("land") >= 0 ? "・横向き" : "・縦向き");
+}
+function applyTouchPositions() {
+  var bucket = touchPosData[touchBucket()] || {};
+  TOUCH_BTN_IDS.forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    var o = bucket[id] || [0, 0];
+    el.style.setProperty("--tx", (o[0] || 0) + "px");
+    el.style.setProperty("--ty", (o[1] || 0) + "px");
+  });
+}
+function saveTouchPositions() {
+  try {
+    window.localStorage.setItem(TOUCH_POS_KEY, JSON.stringify(touchPosData));
+  } catch (e) {}
+}
+function enterTouchEdit(fromPause) {
+  touchEditMode = true;
+  touchEditFromPause = !!fromPause;
+  document.body.classList.add("touch-edit");
+  document.body.classList.remove("touch-hidden");
+  $("touchEditBar").hidden = false;
+  $("touchEditText").textContent =
+    "ボタンをドラッグして好きな位置へ動かしてね（" + touchBucketLabel() +
+    "用に保存されるよ）";
+  if (fromPause) $("pauseMenu").hidden = true;
+  applyTouchPositions();
+}
+function exitTouchEdit() {
+  touchEditMode = false;
+  document.body.classList.remove("touch-edit");
+  $("touchEditBar").hidden = true;
+  if (touchEditFromPause && state === "paused") $("pauseMenu").hidden = false;
+  touchEditFromPause = false;
+  applyTouchVis();
+  applyTouchPositions();
+}
+$("touchEditBtn").addEventListener("click", function () {
+  initAudio(); enterTouchEdit(false);
+});
+$("touchEditBtnPause").addEventListener("click", function () {
+  initAudio(); enterTouchEdit(true);
+});
+$("touchEditDoneBtn").addEventListener("click", function () {
+  initAudio(); exitTouchEdit(); toast("ボタン位置を保存したよ");
+});
+$("touchEditResetBtn").addEventListener("click", function () {
+  initAudio();
+  delete touchPosData[touchBucket()];
+  saveTouchPositions();
+  applyTouchPositions();
+  toast(touchBucketLabel() + "のボタン位置を初期に戻したよ");
+});
+TOUCH_BTN_IDS.forEach(function (id) {
+  var el = $(id);
+  if (!el) return;
+  var drag = null;
+  el.addEventListener("pointerdown", function (e) {
+    if (!touchEditMode) return;
+    e.preventDefault();
+    var bucket = touchPosData[touchBucket()] ||
+      (touchPosData[touchBucket()] = {});
+    var o = bucket[id] || [0, 0];
+    drag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+      baseX: o[0] || 0, baseY: o[1] || 0 };
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!touchEditMode || !drag || e.pointerId !== drag.pointerId) return;
+    e.preventDefault();
+    var dx = clamp(drag.baseX + e.clientX - drag.startX,
+      -window.innerWidth * 0.45, window.innerWidth * 0.45);
+    var dy = clamp(drag.baseY + e.clientY - drag.startY,
+      -window.innerHeight * 0.72, 90);
+    var bucket = touchPosData[touchBucket()] ||
+      (touchPosData[touchBucket()] = {});
+    bucket[id] = [Math.round(dx), Math.round(dy)];
+    el.style.setProperty("--tx", Math.round(dx) + "px");
+    el.style.setProperty("--ty", Math.round(dy) + "px");
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    drag = null;
+    saveTouchPositions();
+  }
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+});
+window.addEventListener("resize", function () {
+  applyTouchPositions();
+  if (touchEditMode)
+    $("touchEditText").textContent =
+      "ボタンをドラッグして好きな位置へ動かしてね（" + touchBucketLabel() +
+      "用に保存されるよ）";
+});
+applyTouchPositions();
+applyTouchVis();
+
 function bindHold(id, key, onTap, onDown) {
   var el = $(id), pointers = new Map();
   function syncClass() { el.classList.toggle("on", pointers.size > 0); }
   function down(e) {
+    if (typeof touchEditMode !== "undefined" && touchEditMode) return;
     e.preventDefault(); initAudio();
     if (pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, performance.now());
@@ -8520,8 +9282,38 @@ function bindHold(id, key, onTap, onDown) {
   el.addEventListener("lostpointercapture", up);
   el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 }
-bindHold("leftBtn", "left", function () { player.heading += 0.045; });
-bindHold("rightBtn", "right", function () { player.heading -= 0.045; });
+bindHold("leftBtn", "left", function () {
+  if (steerMode === "classic") player.heading += 0.045;
+});
+bindHold("rightBtn", "right", function () {
+  if (steerMode === "classic") player.heading -= 0.045;
+});
+/* live touch pressure on each steering button (pressure mode) */
+[["leftBtn", "left"], ["rightBtn", "right"]].forEach(function (pair) {
+  var el = $(pair[0]), side = pair[1], active = new Map();
+  function sync() {
+    var m = 0;
+    active.forEach(function (p) { if (p > m) m = p; });
+    steerPressure[side] = m;
+  }
+  el.addEventListener("pointerdown", function (e) {
+    active.set(e.pointerId, +e.pressure || 0);
+    noteSteerPressure(e);
+    sync();
+  });
+  function move(e) {
+    if (!active.has(e.pointerId)) return;
+    active.set(e.pointerId, +e.pressure || 0);
+    noteSteerPressure(e);
+    sync();
+  }
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerrawupdate", move);
+  function end(e) { if (active.delete(e.pointerId)) sync(); }
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("lostpointercapture", end);
+});
 bindHold("brakeBtn", "brake");
 bindHold("driftBtn", "drift");
 bindHold("nitroBtn", "nitro");
@@ -8775,7 +9567,9 @@ Array.prototype.forEach.call($("tiltSeg").querySelectorAll("button"), function (
   });
 });
 document.addEventListener("visibilitychange", function () {
-  if (document.hidden) { tiltSteer = 0; updateTiltHighlights(); }
+  if (document.hidden) {
+    tiltSteer = 0; updateTiltHighlights(); resetButtonSteer();
+  }
 });
 updateTiltUi();
 
@@ -8785,6 +9579,24 @@ var KEYMAP = {
   ShiftLeft: "drift", ShiftRight: "drift", Space: "nitro"
 };
 window.addEventListener("keydown", function (e) {
+  var tag = e.target && e.target.tagName;
+  var typing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+  if (keyCapture && !typing) {
+    e.preventDefault();
+    if (!e.repeat) {
+      if (e.code !== "Escape") assignCapturedKey(e.code);
+      keyCapture = null;
+      updateKeyAssignUi();
+    }
+    return;
+  }
+  if (!typing) {
+    noteInputKind("keyboard");
+    if (levelKeyEvent(e.code, true)) { /* 数字キー段階の強さ */ }
+    else if (!e.repeat && e.code === gearKeys.up) shiftGear(1);
+    else if (!e.repeat && e.code === gearKeys.down) shiftGear(-1);
+    else if (!e.repeat && e.code === gearKeys.auto) setGearAuto();
+  }
   initAudio();
   if ((state === "title" || state === "finished") && (e.code === "Enter" || e.code === "Space")) {
     if (state === "title" && wizardPage < 3) goToPage(wizardPage + 1, true);
@@ -8825,6 +9637,7 @@ window.addEventListener("keydown", function (e) {
   if (e.code === "KeyB" && state === "racing") $("pitBtn").click();
 });
 window.addEventListener("keyup", function (e) {
+  levelKeyEvent(e.code, false);
   if (KEYMAP[e.code]) { keyPointers[KEYMAP[e.code]].delete(e.code); refreshInput(); e.preventDefault(); }
   if (e.code === "Space" || e.code === "Enter") e.preventDefault();
 });
@@ -8832,6 +9645,7 @@ window.addEventListener("blur", function () {
   Object.keys(input).forEach(function (k) { touchPointers[k].clear(); keyPointers[k].clear(); });
   dragPointers.clear(); dragSteer = 0;
   tiltSteer = 0; updateTiltHighlights();
+  resetButtonSteer();
   refreshInput();
   document.querySelectorAll(".tbtn.on").forEach(function (b) { b.classList.remove("on"); });
 });
@@ -9072,7 +9886,7 @@ function startPit(r, area) {
     r.speed = 0; r.spin = 0; r.braking = false;
     r.heading = headingOf(sampleAt(r.s));
     drifting = false; driftCharge = 0; slip = 0;
-    steerSmooth = 0; dragSteer = 0;
+    steerSmooth = 0; dragSteer = 0; resetButtonSteer();
     toast(area.label + "で自動ピットイン！" +
       (need.repair ? "修理" + raceSettings.pitRepairSec + "秒" : "") +
       (need.repair && need.fuel ? "と" : "") +
@@ -9243,7 +10057,7 @@ function zeroOutCar(r, reason) {
   r.speed = 0; r.spin = 0; r.braking = false; r.netSpeed = 0;
   if (r.isPlayer) {
     drifting = false; driftCharge = 0; slip = 0;
-    steerSmooth = 0; dragSteer = 0;
+    steerSmooth = 0; dragSteer = 0; resetButtonSteer();
   }
   retireCar(r, reason); /* player: enters spectator mode immediately */
 }
@@ -10939,7 +11753,7 @@ function resetRace() {
     placeKart(r, 0);
   });
   refreshTrafficForCourse();
-  steerSmooth = 0; dragSteer = 0;
+  steerSmooth = 0; dragSteer = 0; resetButtonSteer();
   if (typeof camPos !== "undefined" && camPos) {
     var cAng = player.heading + Math.PI - 0.72;
     var cDist = camera.aspect < 0.8 ? 19.5 : 13;
@@ -10947,6 +11761,7 @@ function resetRace() {
     camLook.copy(player.pos).add(new THREE.Vector3(Math.sin(player.heading) * 3, -3.2, Math.cos(player.heading) * 3));
   }
   if (typeof lastShadowPos !== "undefined" && lastShadowPos) lastShadowPos.set(1e9, 0, 0);
+  if (manualGear > 0) manualGear = 1; /* manual box starts in 1st */
   raceTime = 0; nitro = 45; driftCharge = 0; drifting = false; slip = 0; slipping = false;
   driftScore = 0;
   shake = 0; crashCooldown = 0; scrapeCooldown = 0; tunnelToastDone = false;
@@ -12392,7 +13207,7 @@ updateRouteRecord();
    PeerJS + public-MQTT-signaled WebRTC transports below. The host's
    course/time/weather/top-speed settings and start signal are shared,
    and every car position is streamed 15 times a second. */
-var GAME_VERSION = "2026.12.30-6（接続診断つき）";
+var GAME_VERSION = "2026.12.30-8（接続診断つき）";
 var net = { peer: null, peerjs: null, conns: {}, host: false, code: "", myId: "",
             players: {}, sendTimer: 0, applyingStart: false, raceId: 0, retries: 0,
             attempt: 0, watchdog: null, mqtt: null, pcs: {},
@@ -14563,14 +15378,27 @@ function updatePlayer(dt) {
     var slopeTop = clamp(-grade * 150, -11, 11); /* uphill slower, downhill faster */
     var topMps = effectiveTopKmh(car) / 3.6;
     var maxSpeed = Math.min(topMps + slopeTop + (r.boosting ? 7 : 0), MAX_SPEED_MPS); /* nitro +25km/h, but never 450km/h */
+    if (manualGear > 0)
+      maxSpeed = Math.min(maxSpeed, gearTopKmh(manualGear) / 3.6);
     if (raceSettings.damage && r.hp < 45)
       maxSpeed *= 0.78 + 0.22 * (r.hp / 45); /* a hurt car cannot reach top speed */
     if (gas) {
       var engine = (currentCourse.env === "mountain" ? 14.5 : 15.5) *
         speedAccelFactor(car, r.speed);
       if (grip < 0.85 && r.speed < 22) engine *= 0.55 + 0.45 * grip; /* wheelspin on snow */
-      var taper = Math.max(0.12, 1 - r.speed / (topMps * 1.22 + 16));
-      r.speed += (engine * taper + (r.boosting ? 10.5 * accelFactor(car) : 0) +
+      /* The taper used to fade the engine so early that, against the
+         quadratic drag below, fast cars levelled off far under their
+         top speed (a 440km/h Chiron stopped at 350). The gentler taper
+         plus top-speed-scaled drag keeps net thrust positive all the
+         way to the limiter for every car (verified numerically). */
+      var taper = Math.max(0.16, 1 - r.speed / (topMps * 1.35 + 18));
+      var gearTorque = 1;
+      if (manualGear > 0) {
+        var gearFrac = clamp((r.speed * 3.6) / Math.max(gearTopKmh(manualGear), 1), 0, 1);
+        gearTorque = GEAR_TORQUE[manualGear - 1] * (0.78 + 0.42 * gearFrac);
+      }
+      r.speed += (engine * taper * gearTorque +
+        (r.boosting ? 10.5 * accelFactor(car) : 0) +
         (slipping ? 2.2 : 0)) * dt;
     } else if (!input.brake) {
       /* coast toward a stop, whichever way the car is rolling — plain
@@ -14587,7 +15415,9 @@ function updatePlayer(dt) {
     if (carOut(r)) { /* parked */ }
     else if (!(input.brake && Math.abs(r.speed) < 1.4)) r.speed += slopeAccel * dt;
     else r.speed = 0;
-    r.speed -= r.speed * Math.abs(r.speed) * 0.00105 * dt;
+    var dragK = 0.00105 *
+      Math.min(1, Math.pow(280 / Math.max(effectiveTopKmh(car), 180), 2));
+    r.speed -= r.speed * Math.abs(r.speed) * dragK * dt;
     /* gentle brake assist on the easiest setting */
     if (difficultyLevel === 0 && r.speed > 24) {
       var safe = Math.sqrt(11.5 * radiusAhead(r.s + r.speed * 0.75, 44)) *
@@ -14609,7 +15439,8 @@ function updatePlayer(dt) {
     var grip2 = gripAt(r.car, r.s, r.lateral);
     steerSmooth += (steerRaw - steerSmooth) * (1 - Math.exp(-dt / (0.07 / Math.max(0.45, grip2))));
     var steer = steerSmooth;
-    var wantDrift = input.drift && Math.abs(steerRaw) > 0.25 && r.speed > (grip2 < 0.7 ? 13 : 21);
+    var wantDrift = input.drift &&
+      Math.abs(steerRaw) > (steerMode === "classic" ? 0.25 : 0.18) && r.speed > (grip2 < 0.7 ? 13 : 21);
     if (wantDrift && !drifting) { drifting = true; driftCharge = 0; }
     if (drifting) {
       if (!input.drift || r.speed < 14) {
@@ -15647,7 +16478,14 @@ function drawMinimap() {
 }
 function gearAndRpm(kmh) {
   if (kmh < -1) return { gear: "R", rpm: clamp(-kmh / 32, 0.15, 1) };
-  if (kmh < 2) return { gear: "N", rpm: 0.14 };
+  if (kmh < 2 && manualGear === 0) return { gear: "N", rpm: 0.14 };
+  if (manualGear > 0) {
+    var gTop = gearTopKmh(manualGear);
+    var gPrev = manualGear > 1 ? gearTopKmh(manualGear - 1) : 0;
+    return { gear: String(manualGear),
+      rpm: clamp(0.34 + 0.66 * (kmh - gPrev) / Math.max(gTop - gPrev, 1),
+        0.15, 1) };
+  }
   var scale = clamp(effectiveTopKmh(playerCar) / 280, 0.5, 1.55);
   var prev = 0;
   for (var i = 0; i < GEAR_TOPS.length; i++) {
@@ -15930,7 +16768,9 @@ function updateHud() {
   var kmh = player.speed * 3.6;
   $("speedV").textContent = Math.round(Math.abs(kmh));
   var gr = gearAndRpm(kmh);
-  $("gear").textContent = gr.gear;
+  $("gear").textContent = gr.gear === "N" || gr.gear === "R" ? gr.gear
+    : gr.gear + "速" + (manualGear > 0 ? " 手動" : "");
+  $("gear").classList.toggle("manual", manualGear > 0);
   $("rpmFill").style.width = clamp(gr.rpm * 100, 0, 100) + "%";
   $("nitroFill").style.width = clamp(nitro, 0, 100) + "%";
   $("nitroVal").textContent = Math.round(clamp(nitro, 0, 100));
@@ -16167,6 +17007,14 @@ window.__egp = {
       name: (($("netName").value || "").trim().slice(0, 12)) || "あなた" };
   },
   effectiveTopKmh: function (car) { return Math.min(userTopKmh, car.top); },
+  /* analog steering shared with the race: same mode / sensitivity /
+     pressure fallback / gamepad stick in the Sakae dorokei too */
+  steerStep: function (st, dt, speedMps, left, right, pLeft, pRight, driftingNow) {
+    return stepAnalogSteer(st, dt, speedMps, left, right, pLeft, pRight, driftingNow);
+  },
+  gamepadSteer: function () { pollGamepad(); return gamepadSteer; },
+  noteSteerPressure: function (e) { noteSteerPressure(e); },
+  levelKeyEvent: function (code, isDown) { return levelKeyEvent(code, isDown); },
   toast: function (msg) { toast(msg); },
   /* room bridge for the Sakae online dorokei (same room server) */
   getNet: function () {
@@ -16182,6 +17030,171 @@ window.__egp = {
     else if (net.conns[id]) netSend(net.conns[id], msg);
   }
 };
+
+/* ================= selection persistence =================
+   Car, colour, course, weather and every other setup choice is kept in
+   this browser and restored on the next launch, so closing the tab no
+   longer resets the garage. Saved (debounced) after any setup change,
+   on race start paths via the same listeners, and when the page hides. */
+var SELECTIONS_KEY = "egp-selections";
+var saveSelectionsTimer = null;
+function collectSelections() {
+  var colorIdx = 0;
+  CAR_COLORS.forEach(function (cc, i) { if (cc[1] === playerColor) colorIdx = i; });
+  return {
+    carIdx: CAR_CATALOG.indexOf(playerCar),
+    colorIdx: colorIdx,
+    topKmh: userTopKmh,
+    courseIdx: builtCourseIndex,
+    pref: $("prefSelect") ? $("prefSelect").value : "",
+    hour: envState.hour,
+    weather: envState.weather,
+    distMode: distMode,
+    difficulty: difficultyLevel,
+    trafficAuto: trafficAuto,
+    trafficLevel: trafficLevel,
+    raceMode: raceSettings.mode,
+    elimInterval: raceSettings.elimInterval,
+    damage: raceSettings.damage,
+    fuel: raceSettings.fuel,
+    pitRepairSec: raceSettings.pitRepairSec,
+    pitFuelSec: raceSettings.pitFuelSec,
+    commentaryVoice: commentaryVoiceOn,
+    commentarySubs: commentarySubsOn,
+    team: series.team,
+    matches: series.matches,
+    tourney: tourneyCount,
+    circuitMode: circuitSettings.mode,
+    circuitLaps: circuitSettings.laps,
+    circuitMinutes: circuitSettings.minutes,
+    name: $("netName") ? $("netName").value : "",
+    rivalNames: Array.prototype.map.call(
+      document.querySelectorAll(".rival-name"),
+      function (input) { return input.value; }),
+    autoGas: autoGas,
+    soundOn: soundOn,
+    camMode: camMode,
+    manualGear: manualGear > 0 ? 1 : 0
+  };
+}
+function saveSelections() {
+  try {
+    window.localStorage.setItem(SELECTIONS_KEY,
+      JSON.stringify(collectSelections()));
+  } catch (e) {}
+}
+function scheduleSaveSelections() {
+  if (saveSelectionsTimer) clearTimeout(saveSelectionsTimer);
+  saveSelectionsTimer = setTimeout(function () {
+    saveSelectionsTimer = null;
+    saveSelections();
+  }, 250);
+}
+document.addEventListener("click", scheduleSaveSelections);
+document.addEventListener("change", scheduleSaveSelections);
+document.addEventListener("input", scheduleSaveSelections);
+document.addEventListener("keydown", scheduleSaveSelections);
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) saveSelections();
+});
+window.addEventListener("beforeunload", saveSelections);
+function restoreSelections() {
+  var saved = null;
+  try {
+    saved = JSON.parse(window.localStorage.getItem(SELECTIONS_KEY) || "null");
+  } catch (e) {}
+  if (!saved || typeof saved !== "object") return;
+  try {
+    if (typeof saved.name === "string") $("netName").value = saved.name.slice(0, 12);
+    if (Array.isArray(saved.rivalNames)) {
+      Array.prototype.forEach.call(document.querySelectorAll(".rival-name"),
+        function (input, i) {
+          var v = saved.rivalNames[i];
+          if (typeof v !== "string" || !v.trim()) return;
+          input.value = v.slice(0, 12);
+          var idx = +input.dataset.racer;
+          RACER_DEFS[idx].name = input.value.trim();
+          if (!racers[idx].remote) racers[idx].def.name = RACER_DEFS[idx].name;
+          refreshNamePlate(racers[idx]);
+        });
+    }
+    if (isFinite(saved.carIdx)) setPlayerCar(saved.carIdx, false);
+    if (isFinite(saved.colorIdx)) setPlayerColor(saved.colorIdx, false);
+    if (isFinite(saved.topKmh)) setUserTopKmh(saved.topKmh, false);
+    if (isFinite(saved.distMode)) {
+      distMode = clamp(saved.distMode, 0, DIST_MODES.length - 1);
+      Array.prototype.forEach.call($("distSeg").querySelectorAll("button"),
+        function (b) {
+          b.setAttribute("aria-pressed",
+            String(+b.dataset.level === distMode));
+        });
+    }
+    if (typeof saved.pref === "string" && $("prefSelect")) {
+      var prefSel = $("prefSelect");
+      var hasPref = Array.prototype.some.call(prefSel.options,
+        function (o) { return o.value === saved.pref; });
+      var courseInPref = !saved.pref || !isFinite(saved.courseIdx) ||
+        coursesForPref(saved.pref).indexOf(saved.courseIdx) >= 0;
+      if (hasPref && courseInPref) {
+        prefSel.value = saved.pref;
+        rebuildRouteOptions(saved.pref);
+      } else if (hasPref) {
+        prefSel.value = "";
+        rebuildRouteOptions("");
+      }
+    }
+    if (isFinite(saved.courseIdx) &&
+        saved.courseIdx >= 0 && saved.courseIdx < COURSES.length)
+      setCourse(saved.courseIdx, false, true);
+    if (isFinite(saved.hour)) setTimeOfDay(saved.hour, false);
+    if (saved.weather && WEATHERS[saved.weather])
+      setWeather(saved.weather, false);
+    if (isFinite(saved.difficulty)) setDifficulty(saved.difficulty, false);
+    if (saved.trafficAuto) setTrafficLevel(-1, false);
+    else if (isFinite(saved.trafficLevel))
+      setTrafficLevel(saved.trafficLevel, false);
+    if (isFinite(saved.elimInterval))
+      raceSettings.elimInterval =
+        [10, 15, 20, 30, 45, 60].indexOf(saved.elimInterval) >= 0
+          ? saved.elimInterval : 30;
+    if (saved.raceMode) setRaceMode(saved.raceMode, false);
+    if (typeof saved.damage === "boolean")
+      setDamageFuel("damage", saved.damage, false);
+    if (typeof saved.fuel === "boolean")
+      setDamageFuel("fuel", saved.fuel, false);
+    if (isFinite(saved.pitRepairSec))
+      raceSettings.pitRepairSec = clamp(saved.pitRepairSec, 0, 15);
+    if (isFinite(saved.pitFuelSec))
+      raceSettings.pitFuelSec = clamp(saved.pitFuelSec, 0, 15);
+    updateModeInfo();
+    if (typeof saved.commentaryVoice === "boolean")
+      setCommentaryVoice(saved.commentaryVoice, false);
+    if (typeof saved.commentarySubs === "boolean")
+      setCommentarySubs(saved.commentarySubs, false);
+    if (isFinite(saved.tourney) && saved.tourney > 0)
+      setTourney(saved.tourney, false);
+    else {
+      if (typeof saved.team === "boolean") setTeamMode(saved.team, false);
+      if (isFinite(saved.matches)) setMatches(saved.matches, false);
+    }
+    if (saved.circuitMode === "laps" || saved.circuitMode === "time")
+      circuitSettings.mode = saved.circuitMode;
+    if (isFinite(saved.circuitLaps))
+      circuitSettings.laps =
+        [3, 5, 10, 15].indexOf(saved.circuitLaps) >= 0 ? saved.circuitLaps : 5;
+    if (isFinite(saved.circuitMinutes))
+      circuitSettings.minutes =
+        [2, 3, 5, 10].indexOf(saved.circuitMinutes) >= 0
+          ? saved.circuitMinutes : 3;
+    applyCircuitSettings(false);
+    if (typeof saved.autoGas === "boolean") setAutoGas(saved.autoGas, false);
+    if (typeof saved.soundOn === "boolean" && saved.soundOn !== soundOn)
+      toggleSound();
+    if (isFinite(saved.camMode)) camMode = clamp(saved.camMode, 0, 2);
+    if (saved.manualGear) manualGear = 1;
+  } catch (e) { /* a stale save must never block the game from starting */ }
+}
+restoreSelections();
 applyWizardPage(0);
 updateModeInfo();
 resetRace();
@@ -16198,6 +17211,10 @@ function frame() {
     var dt = Math.min((nowT - lastFrameT) / 1000, 0.05);
     lastFrameT = nowT;
     elapsed += dt;
+    if (state === "countdown" || state === "racing" || state === "finished") {
+      pollGamepad();
+      updateButtonSteer(dt);
+    }
     if (window.__cloudGroup) window.__cloudGroup.rotation.y = elapsed * 0.0022;
 
     if (state === "countdown") {
@@ -16366,6 +17383,9 @@ var input = { left: false, right: false, gas: false, brake: false, drift: false,
 var warnEl = null;
 var keys = {};
 var dragSteer = 0;
+var skSteer = { v: 0, cap: 1 }; /* analog lock, shared race steering */
+var skSteerPress = { left: 0, right: 0 };
+var skSteerVis = { l: -1, r: -1, needle: -999, val: "", cap: -1 };
 
 /* ---------- spatial indexes ---------- */
 var cell = 60, bGrid = {}, rGrid = {};
@@ -17832,11 +18852,54 @@ function updateRules(dt) {
 
 
 /* ---------- player physics: race traits, drift and nitro ---------- */
+function updateSkSteerVisuals(total) {
+  var cap = skSteer.cap || 1;
+  var fillL = skSteer.v > 0 ? clamp(skSteer.v / cap, 0, 1) : 0;
+  var fillR = skSteer.v < 0 ? clamp(-skSteer.v / cap, 0, 1) : 0;
+  var lb = document.getElementById("skLeftBtn");
+  var rb = document.getElementById("skRightBtn");
+  if (lb && Math.abs(fillL - skSteerVis.l) > 0.004) {
+    skSteerVis.l = fillL;
+    lb.style.setProperty("--fill", fillL.toFixed(3));
+  }
+  if (rb && Math.abs(fillR - skSteerVis.r) > 0.004) {
+    skSteerVis.r = fillR;
+    rb.style.setProperty("--fill", fillR.toFixed(3));
+  }
+  if (lb) lb.classList.toggle("max", fillL >= 0.985 && !!(input.left || keys.left));
+  if (rb) rb.classList.toggle("max", fillR >= 0.985 && !!(input.right || keys.right));
+  var pct = Math.round(clamp(Math.abs(total) / cap, 0, 1) * 100);
+  var needle = 50 - total * 46;
+  if (Math.abs(needle - skSteerVis.needle) > 0.2) {
+    skSteerVis.needle = needle;
+    var nd = document.getElementById("skSteerNeedle");
+    if (nd) nd.style.left = needle.toFixed(1) + "%";
+  }
+  if (Math.abs(cap - skSteerVis.cap) > 0.01) {
+    skSteerVis.cap = cap;
+    var cz = document.getElementById("skSteerCapZone");
+    if (cz) cz.style.width = (cap * 100).toFixed(0) + "%";
+  }
+  var label = pct < 3 ? "まっすぐ" : (total > 0 ? "左 " : "右 ") + pct + "%";
+  if (label !== skSteerVis.val) {
+    skSteerVis.val = label;
+    var vl = document.getElementById("skSteerVal");
+    if (vl) vl.textContent = label;
+  }
+}
 function updatePlayer(dt) {
+  var eg = egp();
+  var btnSteer = eg && eg.steerStep
+    ? eg.steerStep(skSteer, dt, player.speed,
+        !!(input.left || keys.left), !!(input.right || keys.right),
+        skSteerPress.left, skSteerPress.right,
+        !!(input.drift || keys.drift))
+    : ((input.left || keys.left) ? 1 : 0) - ((input.right || keys.right) ? 1 : 0);
+  var padSteer = eg && eg.gamepadSteer ? eg.gamepadSteer() : 0;
+  var steer = clamp(btnSteer + dragSteer + padSteer, -1, 1);
+  updateSkSteerVisuals(steer);
   if (player.jailed) { player.speed = 0; player.boosting = false; return; }
   var tr = player.traits;
-  var steer = clamp(((input.left || keys.left) ? 1 : 0) -
-    ((input.right || keys.right) ? 1 : 0) + dragSteer, -1, 1);
   player.steerVis += (steer - player.steerVis) * Math.min(1, dt * 10);
   var gas = input.gas || keys.gas, brake = input.brake || keys.brake;
   var wantDrift = input.drift || keys.drift;
@@ -18405,6 +19468,9 @@ function stop() {
   if (startEl2) startEl2.style.visibility = "";
   Object.keys(input).forEach(function (k) { input[k] = false; });
   keys = {}; dragSteer = 0;
+  skSteer.v = 0; skSteer.cap = 1;
+  skSteerPress.left = 0; skSteerPress.right = 0;
+  updateSkSteerVisuals(0);
 }
 window.__sakaeDebug = function () {
   return { built: built, building: building, running: running, mode: mode,
@@ -18455,9 +19521,25 @@ document.getElementById("skCamBtn").addEventListener("click", function () {
 function bindTouch(id, key) {
   var el = document.getElementById(id);
   if (!el) return;
-  function on(e) { e.preventDefault(); input[key] = true; el.classList.add("on"); }
-  function off(e) { e.preventDefault(); input[key] = false; el.classList.remove("on"); }
+  var isSteer = key === "left" || key === "right";
+  function noteP(e) {
+    if (!isSteer) return;
+    skSteerPress[key] = +e.pressure || 0;
+    var eg = egp();
+    if (eg && eg.noteSteerPressure) eg.noteSteerPressure(e);
+  }
+  function on(e) {
+    e.preventDefault(); input[key] = true; el.classList.add("on"); noteP(e);
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function move(e) { if (input[key]) noteP(e); }
+  function off(e) {
+    e.preventDefault(); input[key] = false; el.classList.remove("on");
+    if (isSteer) skSteerPress[key] = 0;
+  }
   el.addEventListener("pointerdown", on);
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerrawupdate", move);
   el.addEventListener("pointerup", off);
   el.addEventListener("pointercancel", off);
   el.addEventListener("pointerleave", off);
@@ -18487,12 +19569,16 @@ var KEYMAP = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "righ
   ShiftLeft: "drift", ShiftRight: "drift", Space: "nitro" };
 window.addEventListener("keydown", function (e) {
   if (!running) return;
+  var egLv = egp();
+  if (egLv && egLv.levelKeyEvent) egLv.levelKeyEvent(e.code, true);
   if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); e.stopPropagation(); }
   if (e.code === "KeyC") { camMode = (camMode + 1) % 3; camPos = null; }
   if (e.code === "Escape" || e.code === "KeyQ") stop();
 }, true);
 window.addEventListener("keyup", function (e) {
   if (!running) return;
+  var egLv2 = egp();
+  if (egLv2 && egLv2.levelKeyEvent) egLv2.levelKeyEvent(e.code, false);
   if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; e.preventDefault(); e.stopPropagation(); }
 }, true);
 window.addEventListener("resize", function () {
