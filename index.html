@@ -1044,6 +1044,42 @@
     #speedo .v { font-size: clamp(28px,4.6vw,36px); }
     #pitGuide { font-size: clamp(12px,1.9vw,14px); }
   }
+  /* ===== ghost gap line + replay bar ===== */
+  #ghostLine { font-size: 11.5px; font-weight: 800; color: #bfeaff; margin-top: 2px;
+    white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  #ghostLine:empty { display: none; }
+  #ghostLine.ahead { color: #2ee66b; }
+  #ghostLine.behind { color: #ff9a8a; }
+  body.replaying .touch, body.replaying #pauseFab, body.replaying #commentaryBar,
+  body.replaying #pitBtn { display: none !important; }
+  #replayBar { position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    z-index: 24; width: min(97vw, 880px); padding: 9px 12px 11px;
+    background: rgba(8,14,20,.88); border: 1.5px solid rgba(90,200,255,.65);
+    border-radius: 16px; color: #eef4fa; backdrop-filter: blur(5px);
+    box-shadow: 0 14px 38px rgba(0,0,0,.55); }
+  #replayBar[hidden] { display: none; }
+  #replayTitle { font-size: 13px; font-weight: 800; color: #bfeaff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .replay-row { display: flex; align-items: center; gap: 7px; margin-top: 7px;
+    flex-wrap: wrap; }
+  .replay-row button { min-height: 42px; padding: 6px 12px; border-radius: 11px;
+    cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 800;
+    background: rgba(20,44,62,.85); border: 1.5px solid rgba(90,200,255,.55);
+    color: #eef4fa; touch-action: manipulation; }
+  .replay-row button:active { transform: translateY(1px); background: rgba(0,112,60,.8); }
+  #replayPlayBtn { background: linear-gradient(180deg,#0a7a44,#065c33);
+    border-color: #2ee66b; min-width: 92px; }
+  #replayExitBtn { border-color: rgba(255,154,138,.7); }
+  #replayTime { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+    white-space: nowrap; }
+  #replaySeek { flex: 1 1 180px; min-width: 130px; height: 34px; accent-color: #2ee6ff; }
+  @media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
+    #ghostLine { flex: 1 1 100%; text-align: center; white-space: normal; }
+    #replayBar { padding: 7px 9px 9px; }
+    .replay-row button { min-height: 38px; padding: 5px 9px; font-size: 12.5px; }
+    #replayTitle { font-size: 12px; }
+  }
   /* ===== quests + records (daily challenge, achievements, course records) ===== */
   .quest-card { margin-top: 14px; border-radius: 14px; padding: 12px 14px 13px;
     background: linear-gradient(135deg, rgba(0,112,60,.34), rgba(255,210,62,.13));
@@ -1280,7 +1316,7 @@
       <div id="rankRows"></div>
     </div>
   </div>
-  <div class="plate" id="midPlate"><div class="lap num" id="lapLine">ゴールまで 14.8km</div><div class="time num" id="raceTime">0:00.0</div><div id="distLine" class="num">東京都・標高 17m</div><div id="envLine">18:00・晴れ</div><div id="distBarWrap"><div id="distBar"></div></div><div id="seriesLine"></div><div id="elimLine"></div><div id="slip">スリップストリーム</div></div>
+  <div class="plate" id="midPlate"><div class="lap num" id="lapLine">ゴールまで 14.8km</div><div class="time num" id="raceTime">0:00.0</div><div id="distLine" class="num">東京都・標高 17m</div><div id="envLine">18:00・晴れ</div><div id="distBarWrap"><div id="distBar"></div></div><div id="ghostLine"></div><div id="seriesLine"></div><div id="elimLine"></div><div id="slip">スリップストリーム</div></div>
   <div class="right-col">
     <div id="statusTable" aria-label="ダメージ・燃料・ニトロ">
       <div class="gauge-row" id="damageGauge">
@@ -1349,6 +1385,22 @@
   <button type="button" id="spectatorNextBtn">次の車 ▶</button>
   <button type="button" id="spectatorCamBtn">カメラ</button>
   <button type="button" id="spectatorResultBtn">結果を見る</button>
+</div>
+<div id="replayBar" hidden aria-label="リプレイ操作">
+  <div id="replayTitle">リプレイ</div>
+  <div class="replay-row">
+    <button type="button" id="replayPlayBtn">一時停止</button>
+    <button type="button" id="replayBackBtn" aria-label="10秒巻き戻し">⏪ 10秒</button>
+    <input type="range" id="replaySeek" min="0" max="1000" step="1" value="0" aria-label="リプレイの再生位置">
+    <span id="replayTime" class="num">0:00.0 / 0:00.0</span>
+    <button type="button" id="replayFwdBtn" aria-label="10秒早送り">10秒 ⏩</button>
+  </div>
+  <div class="replay-row">
+    <button type="button" id="replaySpeedBtn">速度 1倍</button>
+    <button type="button" id="replayCamBtn">カメラ：追従</button>
+    <button type="button" id="replayFocusBtn">見る車：あなた</button>
+    <button type="button" id="replayExitBtn">リプレイを終わる</button>
+  </div>
 </div>
 <div id="pageWipe" aria-hidden="true"><div class="wipe-stripes"></div><div id="wipeText">NEXT STAGE</div></div>
 <div id="commentaryBar" aria-live="polite"><span id="commentaryTag">実況</span><span id="commentaryText"></span></div>
@@ -1424,7 +1476,7 @@
           </div>
         </div>
         <div class="home-note">操作は左右ボタン（短く押すと少し曲がり、長押しで大きく曲がる。ドラッグ・スマホの傾きでもOK）だけ。アクセルはオートONが初期設定だよ。実況と解説の2人がずっと喋って盛り上げるよ（音声と字幕は別々にON/OFFできるよ）。</div>
-        <span class="version-badge">版：2026.12.30-8（接続診断つき）</span>
+        <span class="version-badge">版：2026.12.31-1（ゴースト・リプレイ・景色）</span>
       </div>
 
       <!-- ===== page 1 : car ===== -->
@@ -1444,6 +1496,7 @@
           <div class="qc-btns">
             <button type="button" class="primary" id="dailyChallengeBtn">今日のクエストに挑戦</button>
             <button type="button" id="openQuestBtn">クエスト・記録を見る</button>
+            <button type="button" id="menuReplayBtn" disabled>リプレイはまだ無いよ（レースを終えると保存されるよ）</button>
           </div>
         </div>
         <div class="sakae-card" id="sakaeCard">
@@ -1701,9 +1754,17 @@
             </div>
             <div class="info-line" id="seriesInfo"></div>
           </div>
+<div class="setting">
+            <div class="lbl">ゴースト対戦（自分のベスト走行と競争）</div>
+            <div class="seg" id="ghostSeg" role="group" aria-label="ゴースト対戦の有無">
+              <button type="button" data-ghost="1" aria-pressed="true">ON<small>半透明のベストカーと競争</small></button>
+              <button type="button" data-ghost="0" aria-pressed="false">OFF<small>ゴーストなし</small></button>
+            </div>
+            <div class="info-line" id="ghostInfo">コースでベストタイムを出すと、その走りがゴーストとして保存されて、次から半透明の自分と競争できるよ。リプレイはレース終了後に結果画面とトップのクエストカードから見返せるよ（直近1レースをこの端末に保存）。</div>
+          </div>
 <div class="setting span2 online-setting">
             <div class="lbl">友達とリアルタイム対戦（最大6人・常時サーバー）</div>
-            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.30-8（接続診断つき）</div>
+            <div class="net-warn">大事：全員が同じ最新版のページを開いてね。版が違うと部屋に入れなかったり、対戦が始まらなかったりするよ。共有リンクが古い版のままのときは、リンク側の「Sync updates」で最新版にしてから開き直してね。<br>この端末の版：2026.12.31-1（ゴースト・リプレイ・景色）</div>
             <div class="info-line">対戦は常時起動している部屋サーバー経由だよ。誰かのスマホをサーバーにする必要はなく、時間の指定もないから、いつでも部屋を作って友達を呼べるよ。認証はないので、部屋コードを知っている人は入れるよ。コードは公開せず、友達にだけ教えてね。栄ドロケイも同じ部屋で対戦できるよ（部屋に入った状態で、トップの「名古屋・栄ドロケイ」→「警察で追う／泥棒で逃げる」をホストが押すと全員で開始）。</div>
             <label class="lbl" for="roomCode" style="display:block;margin-top:10px">部屋コード</label>
             <div class="grid2">
@@ -1749,6 +1810,7 @@
     <div class="standings" id="endStandings"></div>
     <div id="endQuest"></div>
     <button class="big-btn" id="againBtn" type="button">もう一回レースする</button>
+    <button class="big-btn" id="replayBtn" type="button" hidden>リプレイを見る（カメラ切替・巻き戻し・速度変更）</button>
     <button class="big-btn" id="courseBtn" type="button">コースを変える</button>
     <button class="big-btn" id="endQuestBtn" type="button">クエスト・記録を見る</button>
   </div>
@@ -1773,7 +1835,7 @@
     <p class="qp-sub" id="recordSummary"></p>
     <div id="recordList"></div>
     <h3>記録コード（端末間の移動）</h3>
-    <p class="qp-sub">「書き出す」で出たコードをコピーして、別の端末（スマホ⇔タブレット）で貼り付けて「読み込む」と、記録とクエストが合体するよ。同じコードを何回読み込んでも二重にはならないよ。</p>
+    <p class="qp-sub">「書き出す」で出たコードをコピーして、別の端末（スマホ⇔タブレット）で貼り付けて「読み込む」と、記録とクエストとゴースト（ベスト走行）が合体するよ。同じコードを何回読み込んでも二重にはならないよ。</p>
     <textarea class="qp-code" id="exportCode" readonly placeholder="ここに記録コードが出るよ" aria-label="書き出した記録コード"></textarea>
     <div class="qp-btns">
       <button type="button" class="primary" id="exportBtn">記録を書き出す</button>
@@ -5305,6 +5367,7 @@ function nearTrack(x, z, dist) {
 var sceneryGroup = new THREE.Group();
 scene.add(sceneryGroup);
 var citySkyline = null, groundMesh = null;
+var ridgeNear = null, ridgeFar = null;
 (function buildGlobalScenery() {
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
   groundTex.repeat.set(90, 90);
@@ -5336,8 +5399,9 @@ var citySkyline = null, groundMesh = null;
   mGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
   mGeo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
   mGeo.setIndex(idx); mGeo.computeVertexNormals();
-  sceneryGroup.add(new THREE.Mesh(mGeo, new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 1, flatShading: true })));
+  ridgeNear = new THREE.Mesh(mGeo, new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 1, flatShading: true }));
+  sceneryGroup.add(ridgeNear);
   /* farther ridge, hazier and taller, behind the first */
   var seg2 = 110, verts2 = [], cols2 = [], idx2 = [];
   var cFarLow = new THREE.Color(0x5d6d78), cFarHigh = new THREE.Color(0xa8b6c2);
@@ -5362,8 +5426,9 @@ var citySkyline = null, groundMesh = null;
   mGeo2.setAttribute("position", new THREE.Float32BufferAttribute(verts2, 3));
   mGeo2.setAttribute("color", new THREE.Float32BufferAttribute(cols2, 3));
   mGeo2.setIndex(idx2); mGeo2.computeVertexNormals();
-  sceneryGroup.add(new THREE.Mesh(mGeo2, new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 1, flatShading: true })));
+  ridgeFar = new THREE.Mesh(mGeo2, new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 1, flatShading: true }));
+  sceneryGroup.add(ridgeFar);
 
   var city = [], guard = 0;
   while (city.length < 80 && guard++ < 4000) {
@@ -5475,6 +5540,38 @@ function buildBridge(parent) {
   parent.add(bridge);
 }
 
+/* ================= course scenery character =================
+   Each course gets a landscape identity from its env + region:
+   coast (sea, beach, seawall, tetrapods, boats, lighthouse), city
+   (second row of towers + neon signs), mountain (valley river,
+   cliff rocks, waterfalls), rural/green (paddy patches, greenhouses,
+   power poles), snow country (Hokkaido/Tohoku/Hokuriku: permanent
+   snowbanks and snowy conifers), underground (coloured guide strips
+   in buildUnderground). Everything is instanced and capped, and the
+   density drops on software renderers. */
+var SNOW_PREFS = ["北海道", "青森県", "岩手県", "秋田県", "山形県",
+  "新潟県", "富山県", "石川県", "福井県"];
+function sceneryKindOf(course) {
+  var prefs = course.prefs || [];
+  var snowVotes = prefs.filter(function (p) {
+    return SNOW_PREFS.indexOf(p) >= 0;
+  }).length;
+  var snowCountry = prefs.length > 0 && snowVotes * 2 >= prefs.length &&
+    course.env !== "urban" && course.env !== "bay" &&
+    course.env !== "underground";
+  return { kind: course.env, snowCountry: snowCountry };
+}
+function sceneryLabel(course) {
+  var k = sceneryKindOf(course);
+  var base = k.kind === "bay" ? "海沿い（海・砂浜・防波堤・灯台）"
+    : k.kind === "urban" ? "都市（ビル群・ネオン看板）"
+    : k.kind === "mountain" ? "山道（渓谷の川・崖・滝・木々）"
+    : k.kind === "rural" ? "田園（田畑・ビニールハウス・電柱）"
+    : k.kind === "underground" ? "地下（トンネル照明・誘導灯）"
+    : "山あい・田園（田畑・森・電柱）";
+  return base + (k.snowCountry ? "・雪国（雪の壁・雪化粧の木々）" : "");
+}
+
 function buildCourseScenery(parent) {
   var course = currentCourse, env = course.env, mountain = env === "mountain";
   if (env === "underground") return; /* nothing but tunnel walls down there */
@@ -5498,6 +5595,7 @@ function buildCourseScenery(parent) {
       var bsm = sampleAt(bs);
       [-1, 1].forEach(function (g) {
         if (Math.random() < 0.18) return;
+        if (env === "bay" && g < 0) return; /* sea side */
         if (g > 0 && parkingGapAt(bs, 42)) return;
         var bw = rand(12, 19), bh = rand(15, 46), bd = rand(12, 19);
         var bp = bsm.pos.clone().addScaledVector(bsm.side, g * rand(23, 34));
@@ -5543,6 +5641,7 @@ function buildCourseScenery(parent) {
     if (inTunnelS(hs)) continue;
     var hsm = sampleAt(hs);
     var hlat = (env === "rural" ? rand(19, 56) : rand(30, 88)) * (Math.random() < 0.5 ? -1 : 1);
+    if (env === "bay" && hlat < 0) continue; /* sea side */
     if (inParking(hs, hlat, 48)) continue;
     var hp = hsm.pos.clone().addScaledVector(hsm.side, hlat);
     var hw = rand(5, 8), hh = rand(3.2, 5.2), hd = rand(5, 8), ry = rand(0, Math.PI);
@@ -5561,6 +5660,7 @@ function buildCourseScenery(parent) {
     var tsm = sampleAt(ts2);
     var tlat = (mountain ? rand(13, 54) : env === "rural" ? rand(13, 64) : rand(17, 72)) *
       (Math.random() < 0.5 ? -1 : 1);
+    if (env === "bay" && tlat < -22) continue; /* in the sea */
     if (inParking(ts2, tlat, 38)) continue;
     var tp = tsm.pos.clone().addScaledVector(tsm.side, tlat);
     var ts = rand(1.6, 3.4);
@@ -5594,6 +5694,7 @@ function buildCourseScenery(parent) {
     var csm = sampleAt(cs2);
     var clat = (mountain ? rand(14, 56) : env === "rural" ? rand(15, 66) : rand(19, 76)) *
       (Math.random() < 0.5 ? -1 : 1);
+    if (env === "bay" && clat < 0) continue; /* sea side */
     if (inParking(cs2, clat, 38)) continue;
     var cp = csm.pos.clone().addScaledVector(csm.side, clat);
     var cs = rand(1.5, 2.7);
@@ -5638,6 +5739,344 @@ function buildCourseScenery(parent) {
     }
     instanced(parent, new THREE.CylinderGeometry(0.85, 0.85, 1.25, 14),
       envMat(new THREE.MeshStandardMaterial({ roughness: 1 }), "snowTint"), bales, false);
+  }
+  /* ---- landscape identity extras (see sceneryKindOf) ---- */
+  var density = isSoftwareRenderer ? 0.4 : 1;
+  var kindInfo = sceneryKindOf(course);
+  function flatRibbon(latA, latB, y, mat) {
+    var step = Math.max(14, TRACK_LEN / 420);
+    var sStart = course.ring ? 0 : -EXT0;
+    var sEnd = TRACK_LEN + (course.ring ? 0 : EXT1);
+    var rows = Math.floor((sEnd - sStart) / step) + 1;
+    var verts = [], uvs = [], idx = [];
+    for (var i = 0; i <= rows; i++) {
+      var s = sStart + i * step, sm = sampleAt(s);
+      verts.push(sm.pos.x + sm.side.x * latA, y, sm.pos.z + sm.side.z * latA);
+      verts.push(sm.pos.x + sm.side.x * latB, y, sm.pos.z + sm.side.z * latB);
+      uvs.push(0, s / 60, 1, s / 60);
+      if (i < rows) {
+        var b0 = i * 2;
+        idx.push(b0, b0 + 2, b0 + 1, b0 + 1, b0 + 2, b0 + 3);
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  if (env === "bay") {
+    /* sea on the right (-side), beach + seawall + tetrapods along it */
+    var halfB = course.roadHalf;
+    flatRibbon(-(halfB + 17), -(halfB + 340), 0.55,
+      envMat(new THREE.MeshStandardMaterial({ color: 0x1e4a66,
+        roughness: 0.12, metalness: 0.3, envMapIntensity: 1.6,
+        side: THREE.DoubleSide }), "water"));
+    flatRibbon(-(halfB + 5.5), -(halfB + 18), 0.95,
+      envMat(new THREE.MeshStandardMaterial({ color: 0xd9c49a,
+        roughness: 1, side: THREE.DoubleSide }), "snowTint"));
+    var seawall = [], tetras = [];
+    var wallStep = Math.max(13, TRACK_LEN / (620 * density));
+    for (var ws = 0; ws < TRACK_LEN; ws += wallStep) {
+      if (inTunnelS(ws)) continue;
+      var wsm = sampleAt(ws);
+      var wp = wsm.pos.clone().addScaledVector(wsm.side, -(halfB + 6.2));
+      seawall.push({ pos: new THREE.Vector3(wp.x, 1.5, wp.z),
+        ry: headingOf(wsm), scale: new THREE.Vector3(1.5, 3.0, wallStep * 0.98),
+        color: new THREE.Color().setHSL(0.58, 0.05, rand(0.42, 0.55)) });
+      if (Math.random() < 0.75) {
+        var tp2 = wsm.pos.clone().addScaledVector(wsm.side,
+          -(halfB + rand(11, 15)));
+        var tsc = rand(0.9, 1.7);
+        tetras.push({ pos: new THREE.Vector3(tp2.x, 0.8, tp2.z),
+          ry: rand(0, 3), rz: rand(0, 3),
+          scale: new THREE.Vector3(tsc, tsc, tsc),
+          color: new THREE.Color().setHSL(0.58, 0.04, rand(0.36, 0.5)) });
+      }
+    }
+    instanced(parent, new THREE.BoxGeometry(1, 1, 1),
+      ownMaterial(new THREE.MeshStandardMaterial({ roughness: 0.95 })),
+      seawall, false);
+    instanced(parent, new THREE.DodecahedronGeometry(1, 0),
+      ownMaterial(new THREE.MeshStandardMaterial({ roughness: 1,
+        flatShading: true })), tetras, false);
+    /* boats + a lighthouse or two */
+    var boatCount = Math.round(7 * density) + 2;
+    for (var bi2 = 0; bi2 < boatCount; bi2++) {
+      var bs3 = rand(0.04, 0.96) * TRACK_LEN;
+      if (inTunnelS(bs3)) continue;
+      var bsm3 = sampleAt(bs3);
+      var bp3 = bsm3.pos.clone().addScaledVector(bsm3.side,
+        -(halfB + rand(55, 170)));
+      var boat = new THREE.Group();
+      var hull = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 8),
+        ownMaterial(new THREE.MeshStandardMaterial({
+          color: [0xe8eaed, 0xc8101e, 0x1450c8, 0xf2b705][bi2 % 4],
+          roughness: 0.6 })));
+      hull.position.y = 0.9;
+      boat.add(hull);
+      var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 8, 6),
+        MAT.steelDark);
+      mast.position.y = 5;
+      boat.add(mast);
+      var sail = new THREE.Mesh(new THREE.ConeGeometry(2.2, 6.4, 4),
+        ownMaterial(new THREE.MeshStandardMaterial({ color: 0xf4f6f8,
+          roughness: 0.9, side: THREE.DoubleSide })));
+      sail.scale.set(0.16, 1, 1);
+      sail.position.set(0, 4.6, -0.4);
+      boat.add(sail);
+      boat.position.set(bp3.x, 0.55, bp3.z);
+      boat.rotation.y = rand(0, Math.PI * 2);
+      parent.add(boat);
+    }
+    [0.28, 0.72].forEach(function (f) {
+      var ls = TRACK_LEN * f;
+      if (inTunnelS(ls)) return;
+      var lsm = sampleAt(ls);
+      var lp = lsm.pos.clone().addScaledVector(lsm.side, -(halfB + 21));
+      var tower = new THREE.Group();
+      for (var band = 0; band < 4; band++) {
+        var segMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.0 - band * 0.22, 2.2 - band * 0.22,
+            4.4, 14),
+          ownMaterial(new THREE.MeshStandardMaterial({
+            color: band % 2 ? 0xc8101e : 0xf4f6f8, roughness: 0.7 })));
+        segMesh.position.y = 2.2 + band * 4.4;
+        segMesh.castShadow = true;
+        tower.add(segMesh);
+      }
+      var lampRoom = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25,
+        1.9, 10),
+        ownMaterial(new THREE.MeshStandardMaterial({ color: 0x333a42,
+          emissive: 0xffd98a, emissiveIntensity: 1.8, roughness: 0.4 })));
+      lampRoom.position.y = 18.6;
+      tower.add(lampRoom);
+      var cap = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.6, 10),
+        MAT.steelDark);
+      cap.position.y = 20.3;
+      tower.add(cap);
+      tower.position.set(lp.x, 0.6, lp.z);
+      parent.add(tower);
+    });
+  }
+  if (env === "urban") {
+    /* second row of taller towers + neon signs facing the road */
+    var towers = [], signs = [];
+    var towerTarget = Math.round(Math.min(240, TRACK_LEN / 34) * density);
+    for (var ti2 = 0; ti2 < towerTarget; ti2++) {
+      var ts3 = alongS();
+      if (inTunnelS(ts3)) continue;
+      var tsm2 = sampleAt(ts3);
+      var tlat2 = rand(44, 78) * (Math.random() < 0.5 ? -1 : 1);
+      if (inParking(ts3, tlat2, 60)) continue;
+      var tp3 = tsm2.pos.clone().addScaledVector(tsm2.side, tlat2);
+      var th = rand(38, 92);
+      towers.push({ pos: new THREE.Vector3(tp3.x, th / 2 - 1, tp3.z),
+        ry: headingOf(tsm2) + rand(-0.2, 0.2),
+        scale: new THREE.Vector3(rand(16, 28), th, rand(16, 28)),
+        color: new THREE.Color().setHSL(rand(0.52, 0.68), rand(0.06, 0.2),
+          rand(0.4, 0.66)) });
+    }
+    instanced(parent, new THREE.BoxGeometry(1, 1, 1),
+      envMat(new THREE.MeshStandardMaterial({ map: buildingTex,
+        emissive: 0xffffff, emissiveMap: buildingTex,
+        emissiveIntensity: 0.05 + envState.darkness * 0.6,
+        roughness: 0.85 }), "building"), towers, false);
+    var signTarget = Math.round(Math.min(260, TRACK_LEN / 30) * density);
+    var neonCols = [0xff3b6b, 0x2ee6ff, 0xffd23e, 0x2ee66b, 0xff7a1a,
+      0xb46bff, 0xffffff];
+    for (var si3 = 0; si3 < signTarget; si3++) {
+      var ss = alongS();
+      if (inTunnelS(ss)) continue;
+      var ssm2 = sampleAt(ss);
+      var sg = Math.random() < 0.5 ? -1 : 1;
+      if (sg > 0 && parkingGapAt(ss, 30)) continue;
+      var sp2 = ssm2.pos.clone().addScaledVector(ssm2.side,
+        sg * rand(course.roadHalf + 8, course.roadHalf + 15));
+      signs.push({ pos: new THREE.Vector3(sp2.x, rand(5, 19), sp2.z),
+        ry: headingOf(ssm2) + (sg > 0 ? Math.PI : 0),
+        scale: new THREE.Vector3(rand(3, 7.5), rand(1.1, 2.6), 1),
+        color: new THREE.Color(neonCols[si3 % neonCols.length]) });
+    }
+    instanced(parent, new THREE.PlaneGeometry(1, 1),
+      ownMaterial(new THREE.MeshBasicMaterial({ transparent: true,
+        opacity: 0.88, side: THREE.DoubleSide })), signs, false);
+  }
+  if (env === "rural" || env === "green") {
+    /* paddy / field patches in seasonal colours + greenhouses */
+    var fields = [], greenhouses = [];
+    var fieldTarget = Math.round(Math.min(300, TRACK_LEN / 26) * density);
+    var fieldCols = [[0.52, 0.35, 0.42], [0.3, 0.45, 0.34],
+      [0.13, 0.62, 0.5], [0.08, 0.4, 0.32], [0.26, 0.5, 0.26]];
+    for (var fi = 0; fi < fieldTarget; fi++) {
+      var fs = alongS();
+      if (inTunnelS(fs)) continue;
+      var fsm = sampleAt(fs);
+      var flat = rand(20, 72) * (Math.random() < 0.5 ? -1 : 1);
+      if (inParking(fs, flat, 52)) continue;
+      var fp = fsm.pos.clone().addScaledVector(fsm.side, flat);
+      var fc = fieldCols[fi % fieldCols.length];
+      fields.push({ pos: new THREE.Vector3(fp.x,
+          terrainY(fsm.pos.y, flat) + 0.14, fp.z),
+        ry: headingOf(fsm) + rand(-0.12, 0.12),
+        scale: new THREE.Vector3(rand(16, 34), 0.28, rand(12, 24)),
+        color: new THREE.Color().setHSL(fc[0] + rand(-0.02, 0.02), fc[1],
+          fc[2] + rand(-0.05, 0.05)) });
+      if (fi % 9 === 0) {
+        var glat = rand(17, 40) * (Math.random() < 0.5 ? -1 : 1);
+        if (!inParking(fs, glat, 40)) {
+          var gp2 = fsm.pos.clone().addScaledVector(fsm.side, glat);
+          greenhouses.push({ pos: new THREE.Vector3(gp2.x,
+              terrainY(fsm.pos.y, glat) + 0.4, gp2.z),
+            ry: headingOf(fsm),
+            scale: new THREE.Vector3(rand(3.4, 4.6), rand(1.7, 2.3),
+              rand(9, 15)) });
+        }
+      }
+    }
+    instanced(parent, new THREE.BoxGeometry(1, 1, 1),
+      envMat(new THREE.MeshStandardMaterial({ roughness: 0.55 }),
+        "snowTint"), fields, false);
+    instanced(parent, new THREE.SphereGeometry(1, 12, 8),
+      envMat(new THREE.MeshStandardMaterial({ color: 0xdfe9e4,
+        roughness: 0.35, transparent: true, opacity: 0.82 }), "snowTint"),
+      greenhouses, false);
+  }
+  if (env === "rural" || env === "green" || env === "mountain") {
+    /* power poles marching along one side, wires between the tops */
+    var poles = [], crossarms = [], wirePts = [], prevTop = null;
+    var poleStep = Math.max(46, TRACK_LEN / (190 * density));
+    var poleSide = env === "mountain" ? 1 : -1;
+    for (var ps2 = 20; ps2 < TRACK_LEN - 10; ps2 += poleStep) {
+      if (inTunnelS(ps2) || (poleSide > 0 && parkingGapAt(ps2, 14))) {
+        prevTop = null;
+        continue;
+      }
+      var psm = sampleAt(ps2);
+      var plat = poleSide * (course.roadHalf + rand(3.6, 5));
+      var pp2 = psm.pos.clone().addScaledVector(psm.side, plat);
+      var py = terrainY(psm.pos.y, plat);
+      var ph = rand(8.5, 10.5);
+      poles.push({ pos: new THREE.Vector3(pp2.x, py + ph / 2, pp2.z),
+        scale: new THREE.Vector3(1, ph, 1) });
+      crossarms.push({ pos: new THREE.Vector3(pp2.x, py + ph - 0.7, pp2.z),
+        ry: headingOf(psm), scale: new THREE.Vector3(2.6, 0.16, 0.16) });
+      var top = new THREE.Vector3(pp2.x, py + ph - 0.55, pp2.z);
+      if (prevTop && prevTop.distanceTo(top) < poleStep * 1.7) {
+        [-0.9, 0.9].forEach(function (off) {
+          var sideOff = psm.side.clone().multiplyScalar(off);
+          var mid = prevTop.clone().add(top).multiplyScalar(0.5);
+          mid.y -= 1.15;
+          wirePts.push(prevTop.x + sideOff.x, prevTop.y, prevTop.z + sideOff.z,
+            mid.x + sideOff.x, mid.y, mid.z + sideOff.z);
+          wirePts.push(mid.x + sideOff.x, mid.y, mid.z + sideOff.z,
+            top.x + sideOff.x, top.y, top.z + sideOff.z);
+        });
+      }
+      prevTop = top;
+    }
+    instanced(parent, new THREE.CylinderGeometry(0.14, 0.2, 1, 7),
+      ownMaterial(new THREE.MeshStandardMaterial({ color: 0x5a4a3a,
+        roughness: 1 })), poles, false);
+    instanced(parent, new THREE.BoxGeometry(1, 1, 1),
+      ownMaterial(new THREE.MeshStandardMaterial({ color: 0x4a3d30,
+        roughness: 1 })), crossarms, false);
+    if (wirePts.length) {
+      var wireGeo = new THREE.BufferGeometry();
+      wireGeo.setAttribute("position",
+        new THREE.Float32BufferAttribute(wirePts, 3));
+      parent.add(new THREE.LineSegments(wireGeo,
+        ownMaterial(new THREE.LineBasicMaterial({ color: 0x22262c,
+          transparent: true, opacity: 0.65 }))));
+    }
+  }
+  if (mountain) {
+    /* valley river below the downhill side + cliff rocks + waterfalls */
+    loftAlong(parent, course.ring ? 0 : -EXT0,
+      TRACK_LEN + (course.ring ? 0 : EXT1),
+      Math.max(16, TRACK_LEN / 380), [[29, -15.6], [38, -16.6]],
+      envMat(new THREE.MeshStandardMaterial({ color: 0x2c5a72,
+        roughness: 0.15, metalness: 0.25, envMapIntensity: 1.3,
+        side: THREE.DoubleSide }), "water"), 1, 40);
+    var cliffs = [];
+    var cliffTarget = Math.round(Math.min(240, TRACK_LEN / 30) * density);
+    for (var ci2 = 0; ci2 < cliffTarget; ci2++) {
+      var cs3 = alongS();
+      if (inTunnelS(cs3)) continue;
+      var csm2 = sampleAt(cs3);
+      var clat2 = -(course.roadHalf + rand(3, 10));
+      var cp2 = csm2.pos.clone().addScaledVector(csm2.side, clat2);
+      var csc = rand(1.8, 4.6);
+      cliffs.push({ pos: new THREE.Vector3(cp2.x,
+          terrainY(csm2.pos.y, clat2) + csc * 0.32, cp2.z),
+        ry: rand(0, 3), rz: rand(-0.3, 0.3),
+        scale: new THREE.Vector3(csc, csc * rand(0.8, 1.5), csc),
+        color: new THREE.Color().setHSL(0.08, rand(0.05, 0.16),
+          rand(0.26, 0.42)) });
+    }
+    instanced(parent, new THREE.DodecahedronGeometry(1, 0),
+      ownMaterial(new THREE.MeshStandardMaterial({ roughness: 1,
+        flatShading: true })), cliffs, false);
+    [0.22, 0.52, 0.8].forEach(function (f) {
+      var fs2 = TRACK_LEN * f;
+      if (inTunnelS(fs2) || parkingGapAt(fs2, 30)) return;
+      var fsm2 = sampleAt(fs2);
+      var flat2 = -(course.roadHalf + 13);
+      var fp2 = fsm2.pos.clone().addScaledVector(fsm2.side, flat2);
+      var baseY = terrainY(fsm2.pos.y, flat2);
+      var fall = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 15),
+        ownMaterial(new THREE.MeshStandardMaterial({ color: 0xcfe6f2,
+          transparent: true, opacity: 0.72, roughness: 0.2,
+          side: THREE.DoubleSide, emissive: 0x9fc4d8,
+          emissiveIntensity: 0.35 })));
+      fall.position.set(fp2.x, baseY + 6.4, fp2.z);
+      fall.rotation.y = Math.atan2(fsm2.side.x, fsm2.side.z);
+      fall.rotation.x = 0.16;
+      parent.add(fall);
+      var foam = new THREE.Mesh(new THREE.CircleGeometry(3.1, 14),
+        ownMaterial(new THREE.MeshStandardMaterial({ color: 0xe8f2f6,
+          transparent: true, opacity: 0.8, roughness: 0.4 })));
+      foam.rotation.x = -Math.PI / 2;
+      foam.position.set(fp2.x + fsm2.side.x * 1.6, baseY + 0.25,
+        fp2.z + fsm2.side.z * 1.6);
+      parent.add(foam);
+    });
+  }
+  if (kindInfo.snowCountry) {
+    /* permanent snowbanks along both edges + snowy conifer tops */
+    var banks = [];
+    var bankStep = Math.max(11, TRACK_LEN / (680 * density));
+    for (var bs4 = 0; bs4 < TRACK_LEN; bs4 += bankStep) {
+      if (inTunnelS(bs4)) continue;
+      var bsm4 = sampleAt(bs4);
+      [-1, 1].forEach(function (g) {
+        if (g > 0 && parkingGapAt(bs4, 10)) return;
+        var blat = g * (course.roadHalf + rand(1.3, 2.0));
+        var bp4 = bsm4.pos.clone().addScaledVector(bsm4.side, blat);
+        banks.push({ pos: new THREE.Vector3(bp4.x,
+            bsm4.pos.y + rand(0.28, 0.5), bp4.z),
+          ry: headingOf(bsm4),
+          scale: new THREE.Vector3(rand(1.1, 1.7), rand(0.65, 1.05),
+            bankStep * rand(0.85, 1.05)),
+          color: new THREE.Color().setHSL(0.58, 0.12, rand(0.9, 0.97)) });
+      });
+    }
+    instanced(parent, new THREE.SphereGeometry(1, 10, 7),
+      ownMaterial(new THREE.MeshStandardMaterial({ roughness: 0.92 })),
+      banks, false);
+    var snowTops = conifers.filter(function (_, i) { return i % 2 === 0; })
+      .map(function (c) {
+        return { pos: new THREE.Vector3(c.pos.x,
+            c.pos.y + c.scale.y * 0.52, c.pos.z),
+          ry: c.ry, scale: new THREE.Vector3(c.scale.x * 0.62,
+            c.scale.y * 0.5, c.scale.z * 0.62) };
+      });
+    instanced(parent, new THREE.ConeGeometry(1, 2.6, 8),
+      ownMaterial(new THREE.MeshStandardMaterial({ color: 0xeef3f7,
+        roughness: 0.95, flatShading: true })), snowTops, false);
   }
 }
 
@@ -6258,6 +6697,34 @@ function buildUnderground(parent) {
       parent.add(sign);
     });
   }
+  /* coloured guide-light strips along both walls, hue changing by
+     section so you can feel how far through the bore you are, plus
+     red emergency-phone boxes */
+  var guideCols = [0x2ee6ff, 0x2ee66b, 0xffd23e, 0xff7a1a, 0xb46bff];
+  guideCols.forEach(function (col, gi) {
+    var gs0 = s0 + (s1 - s0) * gi / guideCols.length;
+    var gs1 = s0 + (s1 - s0) * (gi + 1) / guideCols.length;
+    var gmat = ownMaterial(new THREE.MeshStandardMaterial({ color: 0x222222,
+      emissive: col, emissiveIntensity: 1.5, roughness: 0.5,
+      side: THREE.DoubleSide }));
+    loftAlong(parent, gs0, gs1, 10,
+      [[TUN_HALF - 0.1, 2.02], [TUN_HALF - 0.1, 2.3]], gmat, 1, 10);
+    loftAlong(parent, gs0, gs1, 10,
+      [[-TUN_HALF + 0.1, 2.3], [-TUN_HALF + 0.1, 2.02]], gmat, 1, 10);
+  });
+  var phoneBoxes = [];
+  for (s = 40; s < TRACK_LEN - 10; s += Math.max(85, TRACK_LEN / 46)) {
+    sm = sampleAt(s);
+    var pg = (Math.round(s / 85) % 2) ? 1 : -1;
+    phoneBoxes.push({
+      pos: sm.pos.clone().addScaledVector(sm.side, pg * (TUN_HALF - 0.35))
+        .add(new THREE.Vector3(0, 1.35, 0)),
+      ry: headingOf(sm) });
+  }
+  instanced(parent, new THREE.BoxGeometry(0.55, 1.15, 0.32),
+    ownMaterial(new THREE.MeshStandardMaterial({ color: 0xc8101e,
+      emissive: 0xc8101e, emissiveIntensity: 0.35, roughness: 0.6 })),
+    phoneBoxes, false);
   /* name plate over the start, like a tunnel portal sign inside the bore */
   var nameText = (currentCourse.tunnelName || currentCourse.landmark || "トンネル") +
     " " + Math.round(currentCourse.km * 1000) + "m";
@@ -9597,6 +10064,8 @@ window.addEventListener("keydown", function (e) {
     else if (!e.repeat && e.code === gearKeys.down) shiftGear(-1);
     else if (!e.repeat && e.code === gearKeys.auto) setGearAuto();
   }
+  if (state === "replay" && typeof replayKey === "function" && replayKey(e))
+    return;
   initAudio();
   if ((state === "title" || state === "finished") && (e.code === "Enter" || e.code === "Space")) {
     if (state === "title" && wizardPage < 3) goToPage(wizardPage + 1, true);
@@ -11776,6 +12245,7 @@ function resetRace() {
   updatePreviewVisibility();
   lastPosition = ranking().indexOf(player) + 1;
   lastPrefName = prefAtKm(0); halfToastDone = false;
+  if (typeof ghostHide === "function") ghostHide();
   updateHud();
 }
 function placeKart(r, dt) {
@@ -11830,6 +12300,7 @@ function placeKart(r, dt) {
   }
 }
 function startRace() {
+  if (state === "replay") return;
   initAudio();
   commentaryPrime();
   if (typeof net !== "undefined" && net.peer && !net.host && !net.applyingStart) {
@@ -11849,6 +12320,8 @@ function beginRace() {
   $("pauseMenu").hidden = true;
   series.recorded = false;
   resetRace();
+  if (typeof recStartRace === "function") recStartRace();
+  if (typeof ghostSetupForRace === "function") ghostSetupForRace();
   updateSeriesHud();
   recalibrateTilt(); /* the grip at countdown becomes "straight ahead" */
   $("startOverlay").hidden = true;
@@ -11923,6 +12396,7 @@ function toggleCamera() {
 }
 var pausedFrom = "racing";
 function togglePause() {
+  if (state === "replay") return;
   if (state === "racing" || state === "countdown") {
     pausedFrom = state;
     state = "paused";
@@ -11958,6 +12432,10 @@ function disarmQuit() {
   if (btn) { btn.textContent = "やめる"; btn.classList.remove("confirm"); }
 }
 function returnToLobby(msg) {
+  if (state === "replay") return;
+  if ((state === "racing" || state === "countdown" || state === "paused") &&
+      typeof recSaveReplay === "function")
+    recSaveReplay({ pos: 0, time: raceTime, finished: false });
   disarmQuit();
   exitSpectator();
   commentaryStopAll();
@@ -11977,7 +12455,7 @@ function returnToLobby(msg) {
   if (msg) toast(msg);
 }
 function quitRace() {
-  if (state === "title") return;
+  if (state === "title" || state === "replay") return;
   initAudio();
   if (!quitArmed) {
     quitArmed = true;
@@ -12217,6 +12695,7 @@ function setCourse(idx, announce, forceRebuild) {
       "｜一般車なし・レース車だけで周回" +
       "｜標高約" + c.minElev + "〜" + c.maxElev + "m" +
       (c.undulating ? "・起伏あり" : "") +
+      "｜景色：" + sceneryLabel(c) +
       "｜大会モード（24/36台）と組み合わせても遊べるよ"
     : c.fictional
     ? c.section + "｜" + c.feature +
@@ -12227,6 +12706,7 @@ function setCourse(idx, announce, forceRebuild) {
       (c.design.gimmicks ? "｜ギミック：" + c.design.gimmicks : "") +
       "｜標高約" + c.minElev + "〜" + c.maxElev + "m" +
       (c.undulating ? "・起伏あり" : "") +
+      "｜景色：" + sceneryLabel(c) +
       "｜大会モード（24/36台）と組み合わせても遊べるよ"
     : c.section + "｜" + c.feature +
       "｜実距離 約" + c.km.toFixed(1) + "km" +
@@ -12235,12 +12715,28 @@ function setCourse(idx, announce, forceRebuild) {
       "・ゲームでは約" + (c.gameLen / 1000).toFixed(1) + "kmに圧縮（" + DIST_MODES[distMode].label + "）" +
       (parkingSummary() ? "｜左側に" + parkingSummary() + "（入れるよ）" : "") +
       "｜標高約" + c.minElev + "〜" + c.maxElev + "m" +
-      (c.undulating ? "・起伏あり" : "・起伏はゆるやか");
+      (c.undulating ? "・起伏あり" : "・起伏はゆるやか") +
+      "｜景色：" + sceneryLabel(c);
   var sel = $("routeSelect");
   if (sel && sel.options.length) sel.value = String(idx);
   if (citySkyline) citySkyline.visible = c.env === "urban" || c.env === "bay";
-  groundBaseColor.set(c.env === "mountain" ? 0x77806b :
-    (c.env === "green" || c.env === "rural") ? 0x87917a : 0x9aa092);
+  var kindInfo2 = sceneryKindOf(c);
+  groundBaseColor.set(kindInfo2.snowCountry ? 0xcdd8de :
+    c.env === "mountain" ? 0x77806b :
+    c.env === "rural" ? 0x8a9a72 :
+    c.env === "green" ? 0x87917a :
+    c.env === "bay" ? 0x969b8c :
+    c.env === "urban" ? 0x8d9299 : 0x9aa092);
+  /* distant ridge height tells the landscape apart at a glance:
+     low over the sea/city, tall in the mountains and snow country */
+  var ridgeScale = kindInfo2.snowCountry ? 1.3 :
+    c.env === "mountain" ? 1.18 :
+    c.env === "bay" ? 0.45 :
+    c.env === "urban" ? 0.62 :
+    c.env === "rural" ? 0.8 : 1.0;
+  if (ridgeNear) ridgeNear.scale.y = ridgeScale;
+  if (ridgeFar) ridgeFar.scale.y = ridgeScale;
+  if (typeof updateGhostInfo === "function") updateGhostInfo();
   applyEnvironment();
   updateCarUI();
   updateCircuitUI();
@@ -12342,6 +12838,7 @@ Array.prototype.forEach.call($("distSeg").querySelectorAll("button"), function (
     "最初の画面は「すぐレース」「友達と対戦」「名古屋・栄ドロケイ」「こだわり設定」の大きな入口だよ。こだわり設定は3ページ構成で、1枚目で車と色のプレビュー、次へボタンで2枚目のコース・天気、" +
     "3枚目のモード・ピットイン・オンラインへ進むよ。" +
     "燃料0かダメージ耐久0になった瞬間にスペクテーターになって、他の車を見て回れるよ。" +
+    "ベストタイムを出すとその走りがゴーストとして保存されて、次から半透明の自分と競争できるよ（こだわり設定3枚目でON/OFF、記録コードにも入る）。レースは自動で録画されて、結果画面やトップのクエストカードからリプレイを見返せるよ（カメラ切替・巻き戻し・再生速度変更つき、直近1レースを保存）。景色もコースごとに変わるよ：海沿いは海・砂浜・防波堤・灯台、都市はビル群とネオン、山道は渓谷の川と滝、田園は田畑と電柱、北海道・東北・北陸は雪の壁のある雪国、地下は色の変わる誘導灯だよ。" +
     "左側にはPIT（修理・給油）までの距離が出て、スマホではマップの代わりに速度が左側に出るよ（大きな画面ではコースマップも出る）。やめる・カメラ・音・交通・傾きはPキーの一時停止メニューからだよ。" +
     "コースの幅も、わざと狭く作った区間（細い橋・一本道のすれ違い・料金所など）以外は広くしたよ。";
   var all = document.createElement("option");
@@ -12473,6 +12970,27 @@ function sanitizeRecords(raw) {
         Object.keys(c.bestTimes).slice(0, 20).forEach(function (mk) {
           var t = saneNum(c.bestTimes[mk], 86400);
           if (t > 0) rec.bestTimes[saneStr(mk, 12)] = t;
+        });
+      }
+      rec.ghosts = {};
+      if (c.ghosts && typeof c.ghosts === "object") {
+        Object.keys(c.ghosts).slice(0, 20).forEach(function (mk) {
+          var g = c.ghosts[mk];
+          if (!g || typeof g !== "object") return;
+          var data = typeof g.data === "string" ? g.data : "";
+          if (!data || data.length > 240000 ||
+              !/^[A-Za-z0-9+/=]+$/.test(data)) return;
+          var gt = saneNum(g.time, 86400);
+          if (!gt) return;
+          rec.ghosts[saneStr(mk, 12)] = {
+            time: gt,
+            carIdx: Math.round(clamp(saneNum(g.carIdx, 99), 0, 99)),
+            color: (typeof g.color === "number" && isFinite(g.color))
+              ? Math.round(clamp(g.color, 0, 0xffffff)) : null,
+            date: /^\d{4}-\d{2}-\d{2}$/.test(g.date || "") ? g.date : "",
+            interval: clamp(saneNum(g.interval, 5) || 0.1, 0.02, 5),
+            data: data
+          };
         });
       }
       if (rec.name) d.courses[saneStr(k, 300)] = rec;
@@ -12734,6 +13252,10 @@ function questOnRaceEnd() {
     if (!prevBest || player.finishTime < prevBest) {
       rec.bestTimes[mk] = player.finishTime;
       rec.bestCar = playerCar.maker + " " + playerCar.name;
+      if (typeof ghostOnBestTime === "function") {
+        var ghostLine = ghostOnBestTime(mk);
+        if (ghostLine) lines.push(ghostLine);
+      }
       lines.push(prevBest
         ? "ベストタイム更新！" + fmtTime(prevBest) + " → " +
           fmtTime(player.finishTime) + "（" + recordModeLabel(mk) + "）"
@@ -12785,7 +13307,13 @@ function questOnRaceEnd() {
   lines.push("称号：" + title.name + "・" + pts + "GP" +
     (title.next ? "（次の称号「" + title.next[1] + "」まであと" +
       (title.next[0] - pts) + "GP）" : "（最高称号！）"));
-  lines.push("記録はこの端末に保存したよ（コース別ベスト・順位・回数）");
+  if (typeof recSaveReplay === "function") {
+    var savedReplay = recSaveReplay({ pos: pos,
+      time: player.finishTime || raceTime, finished: finished });
+    if (savedReplay) lines.push(
+      "リプレイを保存したよ（結果画面の「リプレイを見る」か、トップのクエストカードから見返せるよ）");
+  }
+  lines.push("記録はこの端末に保存したよ（コース別ベスト・順位・回数・ゴースト）");
   lastEndQuestLines = lines;
   saveRecords();
   renderQuestCard();
@@ -12859,6 +13387,8 @@ function updateRouteRecord() {
     "回・ベスト順位" + (rec.bestPos ? rec.bestPos + "位" : "—")];
   if (best) parts.push("ベスト " + fmtTime(best) + "（" + recordModeLabel(mk) +
     (rec.bestCar ? "・" + rec.bestCar : "") + "）");
+  if (rec.ghosts && rec.ghosts[mk])
+    parts.push("ゴーストあり（半透明のベストカーと競争できるよ）");
   else if (rec.bestLap) parts.push("ベストラップ " + fmtTime(rec.bestLap));
   if (rec.lastDate) parts.push("最終走行 " + rec.lastDate.replace(/-/g, "/"));
   el.textContent = parts.join("｜");
@@ -13093,6 +13623,13 @@ function mergeRecords(src) {
         if (s.bestCar) t.bestCar = s.bestCar;
       }
     });
+    if (s.ghosts) {
+      if (!t.ghosts) t.ghosts = {};
+      Object.keys(s.ghosts).forEach(function (mk) {
+        if (!t.ghosts[mk] || s.ghosts[mk].time < t.ghosts[mk].time)
+          t.ghosts[mk] = s.ghosts[mk];
+      });
+    }
     if ((s.lastDate || "") > (t.lastDate || "")) t.lastDate = s.lastDate;
     if (!t.name && s.name) { t.name = s.name; t.code = s.code; t.km = s.km; }
   });
@@ -13185,6 +13722,12 @@ $("resetRecordsBtn").addEventListener("click", function () {
   recordsData = emptyRecords();
   recomputePoints();
   saveRecords();
+  try { window.localStorage.removeItem("expressway-gp-last-replay-v1"); }
+  catch (e) {}
+  if (typeof lastReplay !== "undefined") {
+    lastReplay = null;
+    if (typeof updateReplayButtons === "function") updateReplayButtons();
+  }
   $("exportCode").value = "";
   renderQuestOverlay();
   renderQuestCard();
@@ -13193,6 +13736,786 @@ $("resetRecordsBtn").addEventListener("click", function () {
 });
 renderQuestCard();
 updateRouteRecord();
+
+/* ================= ghost battle + replay =================
+   Every race is recorded at 10Hz (5Hz in a big tournament field):
+   each car as [totalS, lateral, yawOffset, airY, flags] samples, which
+   is enough to rebuild the run on the same course geometry. The
+   player's samples from a new best time become that course's ghost
+   (stored inside the records data, so the export code carries it to
+   another device), and the whole field's recording is kept as the
+   last replay on this device. Samples are delta+varint encoded and
+   base64'd, so a three-minute race is a few tens of KB. */
+var GHOST_KEY = "expressway-gp-last-replay-v1";
+var ghostEnabled = true;
+var ghostState = null;   /* {samples, interval, time, carIdx, color, mesh, label} */
+var ghostMeshCache = {};
+var recState = null;     /* live recording of the current race */
+var lastReplay = null;   /* decoded replay object ready to play */
+var replayState = null;  /* playback state while state === "replay" */
+
+function wrapPi(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+function bytesToB64(bytes) {
+  var bin = "";
+  for (var i = 0; i < bytes.length; i += 8192)
+    bin += String.fromCharCode.apply(null, bytes.slice(i, i + 8192));
+  return btoa(bin);
+}
+function b64ToBytes(text) {
+  var bin = atob(String(text || ""));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+/* samples: [[s, lat, yaw, airY, flags], ...] at a fixed interval */
+function encodeSamples(samples) {
+  var bytes = [], prev = [0, 0, 0, 0];
+  function pushVarint(v) {
+    v = v < 0 ? -v * 2 - 1 : v * 2; /* zigzag */
+    do {
+      var b = v % 128;
+      v = Math.floor(v / 128);
+      bytes.push(v > 0 ? b + 128 : b);
+    } while (v > 0);
+  }
+  samples.forEach(function (sm) {
+    var q = [Math.round(sm[0] * 10), Math.round(sm[1] * 50),
+             Math.round(sm[2] * 100), Math.round((sm[3] || 0) * 20)];
+    for (var i = 0; i < 4; i++) { pushVarint(q[i] - prev[i]); prev[i] = q[i]; }
+    bytes.push(sm[4] & 7);
+  });
+  return bytesToB64(bytes);
+}
+function decodeSamples(text, maxSamples) {
+  var bytes;
+  try { bytes = b64ToBytes(text); } catch (e) { return []; }
+  var out = [], prev = [0, 0, 0, 0], pos = 0;
+  function readVarint() {
+    var v = 0, shift = 1, b;
+    do {
+      if (pos >= bytes.length) return null;
+      b = bytes[pos++];
+      v += (b % 128) * shift;
+      shift *= 128;
+      if (shift > 1e12) return null;
+    } while (b >= 128);
+    return v % 2 ? -(v + 1) / 2 : v / 2;
+  }
+  while (pos < bytes.length && out.length < (maxSamples || 20000)) {
+    var q = [];
+    for (var i = 0; i < 4; i++) {
+      var d = readVarint();
+      if (d === null) return out;
+      prev[i] += d;
+      q.push(prev[i]);
+    }
+    if (pos >= bytes.length) break;
+    var flags = bytes[pos++] & 7;
+    out.push([q[0] / 10, q[1] / 50, q[2] / 100, q[3] / 20, flags]);
+  }
+  return out;
+}
+function downsample(samples, maxCount) {
+  if (samples.length <= maxCount) return { samples: samples, stride: 1 };
+  var stride = Math.ceil(samples.length / maxCount), out = [];
+  for (var i = 0; i < samples.length; i += stride) out.push(samples[i]);
+  if (out[out.length - 1] !== samples[samples.length - 1])
+    out.push(samples[samples.length - 1]);
+  return { samples: out, stride: stride };
+}
+/* interpolated sample at time t (samples are evenly spaced) */
+function sampleAtTime(samples, interval, t) {
+  if (!samples.length) return null;
+  var f = clamp(t / interval, 0, samples.length - 1);
+  var i = Math.min(Math.floor(f), samples.length - 2);
+  if (samples.length === 1) i = 0;
+  var a = samples[i], b = samples[Math.min(i + 1, samples.length - 1)];
+  var k = samples.length === 1 ? 0 : clamp(f - i, 0, 1);
+  return {
+    s: lerp(a[0], b[0], k), lat: lerp(a[1], b[1], k),
+    yaw: lerp(a[2], b[2], k), airY: lerp(a[3] || 0, b[3] || 0, k),
+    flags: k < 0.5 ? a[4] : b[4],
+    speed: interval > 0 ? (b[0] - a[0]) / interval : 0
+  };
+}
+/* time at which a recording reached distance s (for ghost gap) */
+function timeAtDistance(samples, interval, s) {
+  if (!samples.length) return 0;
+  if (s <= samples[0][0]) return 0;
+  var lo = 0, hi = samples.length - 1;
+  while (lo < hi) {
+    var mid = (lo + hi) >> 1;
+    if (samples[mid][0] < s) lo = mid + 1; else hi = mid;
+  }
+  var b = samples[lo], a = samples[Math.max(0, lo - 1)];
+  var span = b[0] - a[0];
+  var k = span > 0.001 ? clamp((s - a[0]) / span, 0, 1) : 0;
+  return (Math.max(0, lo - 1) + k) * interval;
+}
+function placeFromSample(obj, sm, dt) {
+  var track = sampleAt(sm.s);
+  obj.s = currentCourse.ring
+    ? ((sm.s % TRACK_LEN) + TRACK_LEN) % TRACK_LEN : sm.s;
+  obj.totalS = sm.s;
+  obj.lateral = sm.lat;
+  obj.pos.copy(track.pos).addScaledVector(track.side, sm.lat);
+  obj.pos.y += sm.airY || 0;
+  obj.airY = sm.airY || 0;
+  obj.heading = headingOf(track) + sm.yaw;
+  obj.speed = sm.speed;
+  obj.boosting = !!(sm.flags & 1);
+  obj.braking = !!(sm.flags & 2);
+  obj.sampleIdx = track.idx;
+  placeKart(obj, dt || 0);
+}
+
+/* ---------- ghost ---------- */
+function ghostRecordFor(course, modeKey) {
+  if (typeof recordsData === "undefined" || !recordsData) return null;
+  var rec = recordsData.courses[courseRecordKey(course)];
+  if (!rec || !rec.ghosts) return null;
+  return rec.ghosts[modeKey] || null;
+}
+function buildGhostMesh(carIdx, colorHex) {
+  var key = carIdx + "|" + colorHex;
+  if (ghostMeshCache[key]) return ghostMeshCache[key];
+  var car = CAR_CATALOG[clamp(carIdx, 0, CAR_CATALOG.length - 1)];
+  var mesh = makeCar(car.type, colorHex, {
+    model: car.model, rim: car.rim, lenScale: car.len, widScale: car.wid
+  });
+  mesh.traverse(function (obj) {
+    obj.castShadow = false;
+    obj.receiveShadow = false;
+    var mats = Array.isArray(obj.material) ? obj.material
+      : obj.material ? [obj.material] : [];
+    var cloned = mats.map(function (m) {
+      var c = m.clone();
+      c.transparent = true;
+      c.opacity = 0.38;
+      c.depthWrite = false;
+      if (c.emissive) {
+        c.emissive = new THREE.Color(0x1d7f9e);
+        c.emissiveIntensity = 0.55;
+      }
+      return c;
+    });
+    obj.material = Array.isArray(obj.material) ? cloned : cloned[0];
+    obj.renderOrder = 3;
+  });
+  var labelTex = canvasTex(512, 128, function (g, w, h) {
+    g.fillStyle = "rgba(6,40,54,.72)";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(56, 18, w - 112, h - 36, 26);
+    else g.rect(56, 18, w - 112, h - 36);
+    g.fill();
+    g.strokeStyle = "#5ac8ff"; g.lineWidth = 5; g.stroke();
+    g.fillStyle = "#bfeaff";
+    g.font = "800 52px " + FONT;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("GHOST ベスト", w / 2, h / 2 + 2);
+  });
+  var label = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: labelTex, transparent: true, depthWrite: false, opacity: 0.85 }));
+  label.scale.set(3.4, 0.85, 1);
+  label.renderOrder = 6;
+  var holder = { mesh: mesh, label: label, car: car };
+  ghostMeshCache[key] = holder;
+  return holder;
+}
+function ghostHide() {
+  if (ghostState) {
+    if (ghostState.holder) {
+      ghostState.holder.mesh.visible = false;
+      ghostState.holder.label.visible = false;
+    }
+    ghostState = null;
+  }
+  var line = $("ghostLine");
+  if (line) line.textContent = "";
+}
+function ghostSetupForRace() {
+  ghostHide();
+  if (!ghostEnabled || circuitTimeAttack()) return;
+  var g = ghostRecordFor(currentCourse, recordModeKey());
+  if (!g || !g.data) return;
+  var samples = decodeSamples(g.data, 6000);
+  if (samples.length < 10) return;
+  var holder = buildGhostMesh(g.carIdx || 0,
+    g.color !== null && g.color !== undefined ? g.color
+      : CAR_CATALOG[clamp(g.carIdx || 0, 0, CAR_CATALOG.length - 1)].color);
+  if (!holder.mesh.parent) scene.add(holder.mesh);
+  if (!holder.label.parent) scene.add(holder.label);
+  holder.mesh.visible = true;
+  holder.label.visible = true;
+  ghostState = { samples: samples, interval: g.interval || 0.1,
+    time: g.time || 0, holder: holder, lastGapText: "" };
+  ghostTick(0);
+  setTimeout(function () {
+    if (state === "countdown" || state === "racing")
+      toast("ゴースト対戦：ベスト " + fmtTime(g.time) + " の半透明カーと競争だよ");
+  }, 1600);
+}
+function ghostTick() {
+  if (!ghostState) return;
+  if (state !== "countdown" && state !== "racing" && state !== "finished") {
+    ghostState.holder.mesh.visible = false;
+    ghostState.holder.label.visible = false;
+    return;
+  }
+  var t = state === "countdown" ? 0 : raceTime;
+  var dur = ghostState.interval * (ghostState.samples.length - 1);
+  var visible = t <= dur + 2;
+  ghostState.holder.mesh.visible = visible;
+  ghostState.holder.label.visible = visible;
+  if (!visible) {
+    var line0 = $("ghostLine");
+    if (line0) line0.textContent = "ゴーストは先にゴールしたよ";
+    return;
+  }
+  var sm = sampleAtTime(ghostState.samples, ghostState.interval, Math.min(t, dur));
+  var track = sampleAt(sm.s);
+  var mesh = ghostState.holder.mesh;
+  mesh.position.copy(track.pos).addScaledVector(track.side, sm.lat);
+  mesh.position.y += sm.airY || 0;
+  mesh.rotation.y = headingOf(track) + sm.yaw;
+  mesh.rotation.x = -Math.atan(track.grade);
+  if (mesh.userData.wheels) mesh.userData.wheels.forEach(function (w) {
+    w.spin.rotation.x += sm.speed * 0.016 / 0.35;
+  });
+  ghostState.holder.label.position.copy(mesh.position);
+  ghostState.holder.label.position.y += 2.9;
+  /* gap: how long ago the ghost was where you are now */
+  var line = $("ghostLine");
+  if (line && state === "racing" && raceTime > 1) {
+    var ghostT = timeAtDistance(ghostState.samples, ghostState.interval,
+      player.totalS);
+    var gap = raceTime - ghostT; /* + = you are behind the ghost */
+    var text = "ゴースト " + (Math.abs(gap) < 0.05 ? "±0.0秒"
+      : gap > 0 ? "+" + gap.toFixed(1) + "秒（後ろ）"
+      : gap.toFixed(1) + "秒（前）");
+    if (text !== ghostState.lastGapText) {
+      ghostState.lastGapText = text;
+      line.textContent = text;
+      line.className = gap > 0.05 ? "behind" : gap < -0.05 ? "ahead" : "";
+    }
+  } else if (line && state === "countdown") {
+    line.textContent = "ゴースト ベスト " + fmtTime(ghostState.time);
+  }
+}
+/* called from questOnRaceEnd when a new best time was just recorded */
+function ghostOnBestTime(modeKey) {
+  if (!recState || !recState.entities.length) return null;
+  var mine = null;
+  recState.entities.forEach(function (e) { if (e.kind === "racer" && e.idx === 0) mine = e; });
+  if (!mine || mine.samples.length < 10) return null;
+  var ds = downsample(mine.samples, 3000);
+  var key = courseRecordKey(currentCourse);
+  var rec = recordsData.courses[key];
+  if (!rec) return null;
+  if (!rec.ghosts) rec.ghosts = {};
+  var colorIdx = 0;
+  CAR_COLORS.forEach(function (cc, i) { if (cc[1] === playerColor) colorIdx = i; });
+  rec.ghosts[modeKey] = {
+    time: player.finishTime,
+    carIdx: CAR_CATALOG.indexOf(playerCar),
+    color: playerColor !== null && playerColor !== undefined
+      ? playerColor : playerCar.color,
+    date: jstDateStr(),
+    interval: recState.interval * ds.stride,
+    data: encodeSamples(ds.samples)
+  };
+  return "ゴーストを保存したよ（次から半透明のベストカーと競争できる・記録コードにも入るよ）";
+}
+function setGhostEnabled(on, announce) {
+  ghostEnabled = !!on;
+  var seg = $("ghostSeg");
+  if (seg) Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+    b.setAttribute("aria-pressed", String((b.dataset.ghost === "1") === ghostEnabled));
+  });
+  if (!ghostEnabled) ghostHide();
+  if (announce) toast(ghostEnabled
+    ? "ゴースト対戦 ON（ベスト記録があるコースで半透明カーが出るよ）"
+    : "ゴースト対戦 OFF");
+  updateGhostInfo();
+}
+function updateGhostInfo() {
+  var info = $("ghostInfo");
+  if (!info || typeof currentCourse === "undefined" || !currentCourse) return;
+  var g = ghostRecordFor(currentCourse, recordModeKey());
+  info.textContent = g
+    ? "このコースのゴースト：" + fmtTime(g.time) + "（" +
+      (CAR_CATALOG[g.carIdx] ? CAR_CATALOG[g.carIdx].maker + " " +
+        CAR_CATALOG[g.carIdx].name : "") + "・" +
+      String(g.date || "").replace(/-/g, "/") + "）" +
+      (ghostEnabled ? "・一緒に走るよ" : "・今はOFFだよ")
+    : "このコースのゴーストはまだ無いよ。ゴールしてベストタイムを出すと、次から半透明の自分と競争できるよ。";
+}
+
+/* ---------- recording ---------- */
+function recStartRace() {
+  recState = null;
+  if (state === "replay") return;
+  var entities = [];
+  racers.forEach(function (r, i) {
+    entities.push({ kind: "racer", idx: i, obj: r,
+      name: racerDisplayName(r), carIdx: CAR_CATALOG.indexOf(r.car),
+      color: r.def.color, samples: [], prevYaw: null });
+  });
+  if (tourneyCount > 0) fieldCars.forEach(function (r, i) {
+    if (!r.active) return;
+    entities.push({ kind: "field", idx: i, obj: r, name: r.def.name,
+      carIdx: CAR_CATALOG.indexOf(r.car), color: r.def.color,
+      samples: [], prevYaw: null });
+  });
+  traffic.forEach(function (t, i) {
+    if (!t.active) return;
+    entities.push({ kind: "traffic", idx: i, obj: t, name: "",
+      carIdx: -1, color: 0, samples: [], prevYaw: null });
+  });
+  recState = {
+    interval: entities.length > 14 ? 0.2 : 0.1,
+    nextAt: 0, entities: entities, saved: false,
+    meta: {
+      courseIdx: builtCourseIndex,
+      courseKey: courseRecordKey(currentCourse),
+      courseName: currentCourse.name,
+      distMode: distMode, hour: envState.hour, weather: envState.weather,
+      circuitMode: circuitSettings.mode, circuitLaps: circuitSettings.laps,
+      circuitMinutes: circuitSettings.minutes, tourney: tourneyCount,
+      date: jstDateStr()
+    }
+  };
+}
+function recSampleAll() {
+  if (!recState) return;
+  recState.entities.forEach(function (e) {
+    var o = e.obj, s, lat, yaw, airY = 0, flags = 0;
+    if (e.kind === "traffic") {
+      s = o.s; lat = o.lat;
+      yaw = o.oncoming ? Math.PI : 0;
+      if (o.braking) flags |= 2;
+      if (o.parked || !o.active) flags |= 4;
+    } else {
+      s = o.totalS; lat = o.lateral; airY = o.airY || 0;
+      yaw = wrapPi(o.heading - headingOf(sampleAt(s)));
+      if (o.isPlayer) yaw = wrapPi(yaw + slip);
+      if (o.spin > 0) yaw = wrapPi(yaw + (1.15 - o.spin) * Math.PI * 4);
+      if (o.boosting) flags |= 1;
+      if (o.braking) flags |= 2;
+    }
+    if (e.prevYaw !== null) {
+      while (yaw - e.prevYaw > Math.PI) yaw -= Math.PI * 2;
+      while (yaw - e.prevYaw < -Math.PI) yaw += Math.PI * 2;
+    }
+    e.prevYaw = yaw;
+    e.samples.push([s, lat, yaw, airY, flags]);
+  });
+}
+function recTick() {
+  if (!recState || recState.saved) return;
+  if (state !== "racing" && state !== "finished") return;
+  var guard = 0;
+  while (raceTime >= recState.nextAt && guard++ < 8) {
+    if (recState.entities[0].samples.length >= 12000) return;
+    recSampleAll();
+    recState.nextAt += recState.interval;
+  }
+}
+function recBuildReplay(result) {
+  if (!recState || recState.entities[0].samples.length < 20) return null;
+  var duration = recState.interval * (recState.entities[0].samples.length - 1);
+  var cars = recState.entities.map(function (e) {
+    var ds = downsample(e.samples, 3600);
+    return { kind: e.kind, idx: e.idx, name: e.name, carIdx: e.carIdx,
+      color: e.color, stride: ds.stride, data: encodeSamples(ds.samples) };
+  });
+  var stride = cars[0].stride;
+  return {
+    v: 1, meta: recState.meta, duration: duration,
+    interval: recState.interval * stride, cars: cars,
+    result: result || null
+  };
+}
+function recSaveReplay(result) {
+  if (!recState || recState.saved) return null;
+  recState.saved = true;
+  /* one last sample at the finish moment */
+  if (raceTime > recState.nextAt - recState.interval) recSampleAll();
+  var replay = recBuildReplay(result);
+  if (!replay) return null;
+  lastReplay = replay;
+  try {
+    window.localStorage.setItem(GHOST_KEY, JSON.stringify(replay));
+  } catch (e) {
+    /* storage full: keep it in memory for this session at least */
+  }
+  updateReplayButtons();
+  return replay;
+}
+function loadStoredReplay() {
+  try {
+    var raw = window.localStorage.getItem(GHOST_KEY);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    if (!parsed || parsed.v !== 1 || !Array.isArray(parsed.cars) ||
+        !parsed.cars.length || !parsed.meta) return null;
+    return parsed;
+  } catch (e) { return null; }
+}
+function replaySummaryText(replay) {
+  if (!replay) return "";
+  var m = replay.meta;
+  var res = replay.result && replay.result.pos
+    ? "・" + replay.result.pos + "位" : "";
+  return m.courseName + "（" + String(m.date || "").replace(/-/g, "/") +
+    res + "・" + fmtTime(replay.duration) + "）";
+}
+function updateReplayButtons() {
+  var menuBtn = $("menuReplayBtn");
+  if (menuBtn) {
+    menuBtn.disabled = !lastReplay;
+    menuBtn.textContent = lastReplay
+      ? "前回のリプレイを見る：" + replaySummaryText(lastReplay)
+      : "リプレイはまだ無いよ（レースを終えると保存されるよ）";
+  }
+  var endBtn = $("replayBtn");
+  if (endBtn) endBtn.hidden = !lastReplay;
+}
+
+/* ---------- replay playback ---------- */
+var REPLAY_CAMS = ["追従", "高い追従", "運転席", "路肩カメラ", "空撮"];
+var REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4];
+function replayFocusObj() {
+  if (!replayState) return player;
+  var e = replayState.entities[replayState.focusIdx];
+  return e ? e.obj : player;
+}
+function startReplay(fromEnd) {
+  if (!lastReplay || state === "replay") return;
+  if (typeof net !== "undefined" && net.peer) {
+    toast("友達の部屋にいる間はリプレイを見られないよ（部屋を出てからね）");
+    return;
+  }
+  var replay = lastReplay, m = replay.meta;
+  var prev = {
+    state: state, courseIdx: builtCourseIndex, distMode: distMode,
+    hour: envState.hour, weather: envState.weather,
+    circuitMode: circuitSettings.mode, circuitLaps: circuitSettings.laps,
+    circuitMinutes: circuitSettings.minutes, tourney: tourneyCount,
+    carIdx: CAR_CATALOG.indexOf(playerCar),
+    racerCars: racers.map(function (r) {
+      return { carIdx: CAR_CATALOG.indexOf(r.car), color: r.def.color };
+    }),
+    fieldCars: fieldCars.map(function (r) {
+      return { carIdx: CAR_CATALOG.indexOf(r.car), color: r.def.color,
+               active: r.active };
+    }),
+    fromEnd: !!fromEnd
+  };
+  /* rebuild the recorded conditions */
+  if (m.tourney !== tourneyCount) setTourney(m.tourney || 0, false);
+  circuitSettings.mode = m.circuitMode || "laps";
+  circuitSettings.laps = m.circuitLaps || 5;
+  circuitSettings.minutes = m.circuitMinutes || 3;
+  if (m.distMode !== distMode) {
+    distMode = clamp(m.distMode, 0, DIST_MODES.length - 1);
+    Array.prototype.forEach.call($("distSeg").querySelectorAll("button"),
+      function (b) {
+        b.setAttribute("aria-pressed", String(+b.dataset.level === distMode));
+      });
+  }
+  setCourse(clamp(m.courseIdx, 0, COURSES.length - 1), false, true);
+  setTimeOfDay(m.hour, false);
+  setWeather(m.weather, false);
+  applyCircuitSettings(false);
+  ghostHide();
+  commentaryStopAll();
+  exitSpectator();
+  /* map recorded cars onto the live meshes */
+  var entities = [], usedTraffic = {}, usedField = {};
+  replay.cars.forEach(function (c) {
+    var obj = null;
+    if (c.kind === "racer") {
+      obj = racers[c.idx];
+      if (obj && c.carIdx >= 0 &&
+          (CAR_CATALOG.indexOf(obj.car) !== c.carIdx || obj.def.color !== c.color))
+        rebuildRacerCar(obj, CAR_CATALOG[c.carIdx], c.color);
+    } else if (c.kind === "field") {
+      ensureFieldCars(Math.max(tourneyCount, c.idx + 7));
+      obj = fieldCars[c.idx];
+      if (obj) {
+        obj.active = true;
+        usedField[c.idx] = true;
+        if (c.carIdx >= 0 &&
+            (CAR_CATALOG.indexOf(obj.car) !== c.carIdx || obj.def.color !== c.color))
+          rebuildRacerCar(obj, CAR_CATALOG[c.carIdx], c.color);
+      }
+    } else if (c.kind === "traffic") {
+      obj = traffic[c.idx];
+      if (obj) usedTraffic[c.idx] = true;
+    }
+    if (!obj) return;
+    entities.push({ kind: c.kind, idx: c.idx, obj: obj, name: c.name,
+      samples: decodeSamples(c.data, 8000) });
+  });
+  fieldCars.forEach(function (r, i) {
+    r.mesh.visible = !!usedField[i];
+    if (r.namePlate) r.namePlate.visible = false;
+  });
+  traffic.forEach(function (t, i) {
+    t.mesh.visible = !!usedTraffic[i];
+  });
+  replayState = {
+    replay: replay, entities: entities, t: 0, playing: true,
+    speedIdx: 2, camIdx: 0, focusIdx: 0, prev: prev,
+    tracksideAnchor: -1, camSnap: true, seekHeld: false
+  };
+  state = "replay";
+  document.body.classList.remove("title", "finished");
+  document.body.classList.add("replaying");
+  $("startOverlay").hidden = true;
+  $("endOverlay").hidden = true;
+  $("questOverlay").hidden = true;
+  $("pauseMenu").hidden = true;
+  $("replayBar").hidden = false;
+  centerMsg("");
+  replaySeek(0);
+  updateReplayBar();
+  toast("リプレイ：" + replaySummaryText(replay) +
+    "（←→で巻き戻し／早送り、Cでカメラ）");
+}
+function replaySeek(t) {
+  if (!replayState) return;
+  replayState.t = clamp(t, 0, replayState.replay.duration);
+  replayState.camSnap = true;
+  replayApply(0);
+  updateReplayBar();
+}
+function replayApply(dt) {
+  if (!replayState) return;
+  var interval = replayState.replay.interval;
+  replayState.entities.forEach(function (e) {
+    var sm = sampleAtTime(e.samples, interval, replayState.t);
+    if (!sm) return;
+    if (e.kind === "traffic") {
+      var t = e.obj;
+      t.s = sm.s; t.lat = sm.lat; t.latBase = sm.lat;
+      t.oncoming = Math.abs(wrapPi(sm.yaw)) > 2.5;
+      t.speed = Math.abs(sm.speed);
+      t.braking = !!(sm.flags & 2);
+      t.mesh.visible = !(sm.flags & 4);
+      if (t.mesh.visible) placeTraffic(t, dt);
+    } else {
+      e.obj.mesh.visible = true;
+      placeFromSample(e.obj, sm, dt);
+    }
+  });
+  raceTime = replayState.t;
+}
+function replayTick(dt) {
+  if (!replayState) return;
+  if (replayState.playing) {
+    replayState.t += dt * REPLAY_SPEEDS[replayState.speedIdx];
+    if (replayState.t >= replayState.replay.duration) {
+      replayState.t = replayState.replay.duration;
+      replayState.playing = false;
+      toast("リプレイ終わり（巻き戻しボタンで見直せるよ）");
+    }
+  }
+  replayApply(replayState.playing ? dt * REPLAY_SPEEDS[replayState.speedIdx] : 0);
+  updateHud();
+  updateReplayBar();
+}
+function updateReplayBar() {
+  if (!replayState) return;
+  var bar = $("replayBar");
+  if (!bar || bar.hidden) return;
+  $("replayPlayBtn").textContent = replayState.playing ? "一時停止" : "再生";
+  $("replayTime").textContent = fmtTime(replayState.t) + " / " +
+    fmtTime(replayState.replay.duration);
+  var seek = $("replaySeek");
+  if (document.activeElement !== seek && !replayState.seekHeld)
+    seek.value = String(Math.round(
+      replayState.t / Math.max(0.001, replayState.replay.duration) * 1000));
+  $("replaySpeedBtn").textContent =
+    "速度 " + REPLAY_SPEEDS[replayState.speedIdx] + "倍";
+  $("replayCamBtn").textContent = "カメラ：" + REPLAY_CAMS[replayState.camIdx];
+  var focus = replayState.entities[replayState.focusIdx];
+  $("replayFocusBtn").textContent = "見る車：" +
+    (focus ? (focus.name || "あなた") : "あなた");
+  $("replayTitle").textContent = "リプレイ " +
+    replaySummaryText(replayState.replay);
+}
+function replayCycleFocus() {
+  if (!replayState) return;
+  var racersOnly = replayState.entities
+    .map(function (e, i) { return e.kind !== "traffic" ? i : -1; })
+    .filter(function (i) { return i >= 0; });
+  var at = racersOnly.indexOf(replayState.focusIdx);
+  replayState.focusIdx = racersOnly[(at + 1) % racersOnly.length];
+  replayState.camSnap = true;
+  updateReplayBar();
+}
+function exitReplay() {
+  if (!replayState) return;
+  var prev = replayState.prev;
+  replayState = null;
+  document.body.classList.remove("replaying");
+  $("replayBar").hidden = true;
+  /* restore the setup the player had before the replay */
+  if (prev.tourney !== tourneyCount) setTourney(prev.tourney || 0, false);
+  circuitSettings.mode = prev.circuitMode;
+  circuitSettings.laps = prev.circuitLaps;
+  circuitSettings.minutes = prev.circuitMinutes;
+  if (prev.distMode !== distMode) {
+    distMode = clamp(prev.distMode, 0, DIST_MODES.length - 1);
+    Array.prototype.forEach.call($("distSeg").querySelectorAll("button"),
+      function (b) {
+        b.setAttribute("aria-pressed", String(+b.dataset.level === distMode));
+      });
+  }
+  setCourse(prev.courseIdx, false, true);
+  setTimeOfDay(prev.hour, false);
+  setWeather(prev.weather, false);
+  applyCircuitSettings(false);
+  racers.forEach(function (r, i) {
+    var want = prev.racerCars[i];
+    if (want && (CAR_CATALOG.indexOf(r.car) !== want.carIdx ||
+        r.def.color !== want.color))
+      rebuildRacerCar(r, CAR_CATALOG[want.carIdx], want.color);
+  });
+  playerCar = CAR_CATALOG[prev.carIdx];
+  updateCarUI();
+  fieldCars.forEach(function (r, i) {
+    var want = prev.fieldCars[i];
+    if (want && (CAR_CATALOG.indexOf(r.car) !== want.carIdx ||
+        r.def.color !== want.color))
+      rebuildRacerCar(r, CAR_CATALOG[want.carIdx], want.color);
+    r.active = want ? want.active : r.active;
+    r.mesh.visible = r.active && tourneyCount > 0;
+  });
+  setTrafficLevel(trafficLevel, false, true);
+  resetRace();
+  if (prev.fromEnd) {
+    state = "finished";
+    player.finished = true;
+    document.body.classList.add("finished");
+    $("endOverlay").hidden = false;
+    $("startOverlay").hidden = true;
+  } else {
+    state = "title";
+    document.body.classList.add("title");
+    $("startOverlay").hidden = false;
+    $("endOverlay").hidden = true;
+    applyWizardPage(1);
+  }
+  updateReplayButtons();
+  updateGhostInfo();
+}
+function replayKey(e) {
+  if (!replayState) return false;
+  if (e.code === "Space" || e.code === "KeyK") {
+    if (!e.repeat) {
+      replayState.playing = !replayState.playing;
+      if (replayState.playing &&
+          replayState.t >= replayState.replay.duration - 0.01)
+        replayState.t = 0;
+      updateReplayBar();
+    }
+  } else if (e.code === "ArrowLeft" || e.code === "KeyJ") {
+    replaySeek(replayState.t - 5);
+  } else if (e.code === "ArrowRight" || e.code === "KeyL") {
+    replaySeek(replayState.t + 5);
+  } else if (e.code === "ArrowUp") {
+    replayState.speedIdx = clamp(replayState.speedIdx + 1, 0,
+      REPLAY_SPEEDS.length - 1);
+    updateReplayBar();
+  } else if (e.code === "ArrowDown") {
+    replayState.speedIdx = clamp(replayState.speedIdx - 1, 0,
+      REPLAY_SPEEDS.length - 1);
+    updateReplayBar();
+  } else if (e.code === "KeyC") {
+    replayState.camIdx = (replayState.camIdx + 1) % REPLAY_CAMS.length;
+    replayState.camSnap = true;
+    updateReplayBar();
+    toast("リプレイカメラ：" + REPLAY_CAMS[replayState.camIdx]);
+  } else if (e.code === "Tab") {
+    replayCycleFocus();
+  } else if (e.code === "Escape" || e.code === "KeyQ") {
+    exitReplay();
+  } else {
+    return false;
+  }
+  e.preventDefault();
+  return true;
+}
+(function bindGhostReplayUi() {
+  var seg = $("ghostSeg");
+  if (seg) Array.prototype.forEach.call(seg.querySelectorAll("button"),
+    function (b) {
+      b.addEventListener("click", function () {
+        initAudio();
+        setGhostEnabled(b.dataset.ghost === "1", true);
+      });
+    });
+  var menuBtn = $("menuReplayBtn");
+  if (menuBtn) menuBtn.addEventListener("click", function () {
+    initAudio(); startReplay(false);
+  });
+  var endBtn = $("replayBtn");
+  if (endBtn) endBtn.addEventListener("click", function () {
+    initAudio(); startReplay(true);
+  });
+  $("replayPlayBtn").addEventListener("click", function () {
+    if (!replayState) return;
+    replayState.playing = !replayState.playing;
+    if (replayState.playing &&
+        replayState.t >= replayState.replay.duration - 0.01)
+      replayState.t = 0;
+    updateReplayBar();
+  });
+  $("replayBackBtn").addEventListener("click", function () {
+    if (replayState) replaySeek(replayState.t - 10);
+  });
+  $("replayFwdBtn").addEventListener("click", function () {
+    if (replayState) replaySeek(replayState.t + 10);
+  });
+  var seek = $("replaySeek");
+  seek.addEventListener("input", function () {
+    if (!replayState) return;
+    replayState.seekHeld = true;
+    replaySeek(+seek.value / 1000 * replayState.replay.duration);
+  });
+  seek.addEventListener("change", function () {
+    if (replayState) replayState.seekHeld = false;
+    seek.blur();
+  });
+  $("replaySpeedBtn").addEventListener("click", function () {
+    if (!replayState) return;
+    replayState.speedIdx =
+      (replayState.speedIdx + 1) % REPLAY_SPEEDS.length;
+    updateReplayBar();
+  });
+  $("replayCamBtn").addEventListener("click", function () {
+    if (!replayState) return;
+    replayState.camIdx = (replayState.camIdx + 1) % REPLAY_CAMS.length;
+    replayState.camSnap = true;
+    updateReplayBar();
+  });
+  $("replayFocusBtn").addEventListener("click", function () {
+    replayCycleFocus();
+  });
+  $("replayExitBtn").addEventListener("click", function () {
+    exitReplay();
+  });
+  lastReplay = loadStoredReplay();
+  updateReplayButtons();
+  setGhostEnabled(true, false);
+})();
 
 /* ================= realtime multiplayer (friends, room code) =================
    Primary transport: the always-on Cloudflare room server
@@ -13207,7 +14530,7 @@ updateRouteRecord();
    PeerJS + public-MQTT-signaled WebRTC transports below. The host's
    course/time/weather/top-speed settings and start signal are shared,
    and every car position is streamed 15 times a second. */
-var GAME_VERSION = "2026.12.30-8（接続診断つき）";
+var GAME_VERSION = "2026.12.31-1（ゴースト・リプレイ・景色）";
 var net = { peer: null, peerjs: null, conns: {}, host: false, code: "", myId: "",
             players: {}, sendTimer: 0, applyingStart: false, raceId: 0, retries: 0,
             attempt: 0, watchdog: null, mqtt: null, pcs: {},
@@ -16891,8 +18214,55 @@ function updateCamera(dt, t) {
   var targetPos, targetLook;
   var focus = (spectator.active && spectator.target && state !== "title")
     ? spectator.target : player;
-  var focusSteer = focus.isPlayer ? steerSmooth : 0;
-  if (state === "title" && wizardPage <= 1) {
+  if (state === "replay" && typeof replayFocusObj === "function")
+    focus = replayFocusObj();
+  var focusSteer = focus.isPlayer && state !== "replay" ? steerSmooth : 0;
+  if (state === "replay" && replayState) {
+    var rdir = new THREE.Vector3(Math.sin(focus.heading), 0,
+      Math.cos(focus.heading));
+    var rside = new THREE.Vector3(rdir.z, 0, -rdir.x);
+    if (replayState.camIdx === 2) {
+      var rcab = CAR_TYPES[focus.car.type].cabin;
+      var reyeY = rcab[2][3] - 0.04;
+      targetPos = focus.pos.clone()
+        .addScaledVector(rdir, (rcab[1][0] + 0.34) * focus.car.len)
+        .addScaledVector(rside, -0.36 * focus.car.wid);
+      targetPos.y += reyeY;
+      targetLook = focus.pos.clone().addScaledVector(rdir, 20)
+        .addScaledVector(rside, -0.36 * focus.car.wid);
+      targetLook.y += reyeY - 1.05 + gradeAt(focus.s) * 15;
+      replayState.camSnap = true;
+    } else if (replayState.camIdx === 3) {
+      /* trackside: fixed camera ahead, cutting to the next spot as
+         the car passes, like a TV broadcast */
+      var anchor = Math.floor((focus.totalS + 55) / 190) * 190 + 95;
+      if (anchor !== replayState.tracksideAnchor) {
+        replayState.tracksideAnchor = anchor;
+        replayState.camSnap = true;
+      }
+      var aside = (Math.round(anchor / 190) % 2) ? 1 : -1;
+      targetPos = posAt(anchor, aside * (currentCourse.roadHalf + 8.5), 3.4);
+      if (isUnderground())
+        targetPos = posAt(anchor, aside * (currentCourse.roadHalf - 1.2), 2.6);
+      targetLook = focus.pos.clone();
+      targetLook.y += 1.0;
+    } else if (replayState.camIdx === 4) {
+      targetPos = focus.pos.clone().addScaledVector(rdir, -34)
+        .addScaledVector(rside, 16);
+      targetPos.y += 40;
+      targetLook = focus.pos.clone().addScaledVector(rdir, 12);
+    } else {
+      var rback = replayState.camIdx === 1 ? 23 : 10.5;
+      var rup = replayState.camIdx === 1 ? 11.5 : 3.4;
+      if (inTunnelS(focus.s) || isUnderground()) {
+        rback = Math.min(rback, 9.2); rup = Math.min(rup, 4.6);
+      }
+      targetPos = focus.pos.clone().addScaledVector(rdir, -rback);
+      targetPos.y += rup;
+      targetLook = focus.pos.clone().addScaledVector(rdir, 13);
+      targetLook.y += 1.15;
+    }
+  } else if (state === "title" && wizardPage <= 1) {
     /* car preview: slow orbit (drag to spin), framed in the preview pane */
     var pang = player.heading + Math.PI - 0.72 + previewYaw +
       (reducedMotion ? 0 : Math.sin(t * 0.22) * 0.34);
@@ -16949,11 +18319,15 @@ function updateCamera(dt, t) {
       .addScaledVector(dir, Math.max(0, 13 * Math.cos(orbit)));
     targetLook.y += 1.15;
   }
-  if (spectator.snap && state !== "title") {
+  if (state === "replay" && replayState && replayState.camSnap) {
+    replayState.camSnap = false;
+    camPos.copy(targetPos);
+    camLook.copy(targetLook);
+  } else if (spectator.snap && state !== "title") {
     spectator.snap = false;
     camPos.copy(targetPos);
     camLook.copy(targetLook);
-  } else if (camMode === 2 && state !== "title") {
+  } else if (camMode === 2 && state !== "title" && state !== "replay") {
     /* no positional lag in the cockpit: the eye rides with the car */
     camPos.copy(targetPos);
     camLook.lerp(targetLook, 1 - Math.pow(0.0000001, dt));
@@ -17072,6 +18446,7 @@ function collectSelections() {
       document.querySelectorAll(".rival-name"),
       function (input) { return input.value; }),
     autoGas: autoGas,
+    ghostOn: typeof ghostEnabled !== "undefined" ? ghostEnabled : true,
     soundOn: soundOn,
     camMode: camMode,
     manualGear: manualGear > 0 ? 1 : 0
@@ -17188,6 +18563,9 @@ function restoreSelections() {
           ? saved.circuitMinutes : 3;
     applyCircuitSettings(false);
     if (typeof saved.autoGas === "boolean") setAutoGas(saved.autoGas, false);
+    if (typeof saved.ghostOn === "boolean" &&
+        typeof setGhostEnabled === "function")
+      setGhostEnabled(saved.ghostOn, false);
     if (typeof saved.soundOn === "boolean" && saved.soundOn !== soundOn)
       toggleSound();
     if (isFinite(saved.camMode)) camMode = clamp(saved.camMode, 0, 2);
@@ -17241,7 +18619,10 @@ function frame() {
       }
       racers.forEach(function (r) { placeKart(r, dt); });
       if (tourneyCount > 0) fieldCars.forEach(function (r) { if (r.active) placeKart(r, dt); });
+      if (typeof ghostTick === "function") ghostTick();
       updateHud();
+    } else if (state === "replay") {
+      if (typeof replayTick === "function") replayTick(dt);
     } else if (state === "racing" || state === "finished") {
       if (state === "racing" ||
           (seriesNeedsAll() && !series.recorded && player.finished)) raceTime += dt;
@@ -17265,6 +18646,8 @@ function frame() {
       if (state === "racing") updateRaceSystems(dt);
       updateLaps();
       checkFinish();
+      if (typeof recTick === "function") recTick();
+      if (typeof ghostTick === "function") ghostTick();
       if (state === "racing") updateCommentary(dt);
       if (state === "finished" && seriesNeedsAll() && !series.recorded &&
           player.finished && raceTime - player.finishTime > 40) {
@@ -17312,7 +18695,8 @@ function frame() {
       var revving = state === "countdown" && (input.gas || autoGas);
       var rpm = revving ? 0.75 + Math.sin(elapsed * 22) * 0.12 : gr.rpm;
       var active = soundOn && !pageSilenced &&
-        (state === "racing" || state === "countdown" || state === "finished");
+        (state === "racing" || state === "countdown" || state === "finished" ||
+         (state === "replay" && replayState && replayState.playing));
       var target = active ? 0.028 + rpm * 0.045 : 0;
       engineGain.gain.value = lerp(engineGain.gain.value, target, 0.14);
       var freq = 52 + rpm * 265 + (player.boosting ? 26 : 0);
